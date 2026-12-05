@@ -1,0 +1,613 @@
+/* ===== Answer-checking engine ===== */
+const Engine = (() => {
+  const FN = {
+    sqrt: Math.sqrt, cbrt: Math.cbrt, ln: Math.log, log: Math.log10, lg: Math.log10,
+    exp: Math.exp, abs: Math.abs
+  };
+  const VARS = ['x', 'y', 'p', 'q'];
+  const WORDS = ['sqrt', 'cbrt', 'exp', 'abs', 'log', 'lg', 'ln', 'pi', 'e', 'x', 'y', 'p', 'q'];
+
+  class ReadError extends Error {}
+  const err = m => new ReadError(m);
+
+  function normalise(s) {
+    return String(s)
+      .replace(/[−–—]/g, '-').replace(/[×·∙]/g, '*').replace(/÷/g, '/')
+      .replace(/⁻¹/g, '^(-1)').replace(/²/g, '^2').replace(/³/g, '^3')
+      .replace(/½/g, '(1/2)').replace(/⅓/g, '(1/3)').replace(/¼/g, '(1/4)').replace(/⅔/g, '(2/3)').replace(/¾/g, '(3/4)')
+      .replace(/√/g, 'sqrt').replace(/∛/g, 'cbrt').replace(/π/g, 'pi')
+      .replace(/₀/g, '_0').replace(/₁/g, '_1').replace(/₂/g, '_2').replace(/₃/g, '_3').replace(/₄/g, '_4')
+      .replace(/₅/g, '_5').replace(/₆/g, '_6').replace(/₇/g, '_7').replace(/₈/g, '_8').replace(/₉/g, '_9')
+      .replace(/\*\*/g, '^')
+      .replace(/[⩽≤]/g, '<=').replace(/[⩾≥]/g, '>=').replace(/≠|=\/=|<>/g, '!=')
+      .replace(/=</g, '<=').replace(/=>/g, '>=')
+      .replace(/\+\/-|\+-/g, '±')
+      .trim();
+  }
+
+  function tokenize(s) {
+    const t = []; let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (/\s/.test(c)) { i++; continue; }
+      const sp = i > 0 && /\s/.test(s[i - 1]);
+      if (/[0-9.]/.test(c)) {
+        let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++;
+        const str = s.slice(i, j);
+        if ((str.match(/\./g) || []).length > 1 || str === '.') throw err(`I can't read the number "${str}".`);
+        t.push({ k: 'num', v: parseFloat(str), s: str, sp }); i = j; continue;
+      }
+      if (/[a-z]/i.test(c)) {
+        let j = i; while (j < s.length && /[a-z]/i.test(s[j])) j++;
+        let w = s.slice(i, j).toLowerCase(); let first = true;
+        while (w.length) {
+          const m = WORDS.find(W => w.startsWith(W));
+          if (!m) throw err(`I don't recognise "${s.slice(i, j)}".`);
+          const k = VARS.includes(m) ? 'var' : (m === 'e' || m === 'pi') ? 'const' : 'fn';
+          // log written with a base: log_2(8), log_2 8 or log2(8)
+          if (m === 'log' && w.length === 3 && (s[j] === '_' || /[0-9]/.test(s[j] || ''))) {
+            t.push({ k: 'fn', v: 'logb', sp: first ? sp : false });
+            if (s[j] === '_') j++;
+            // read the base: a number or a single letter
+            let b = j;
+            if (/[0-9]/.test(s[b] || '')) { while (b < s.length && /[0-9.]/.test(s[b])) b++; t.push({ k: 'num', v: parseFloat(s.slice(j, b)), s: s.slice(j, b), sp: false, base: true }); }
+            else if (s[b] === 'e') { b++; t.push({ k: 'const', v: 'e', sp: false, base: true }); }
+            else if (/[a-z]/i.test(s[b] || '')) { const L = s[b].toLowerCase(); if (!VARS.includes(L)) throw err(`I can't use "${s[b]}" as a base.`); b++; t.push({ k: 'var', v: L, sp: false, base: true }); }
+            else throw err('Put the base straight after log, e.g. log_2(8).');
+            j = b; w = ''; break;
+          }
+          t.push({ k, v: m, sp: first ? sp : false });
+          w = w.slice(m.length); first = false;
+        }
+        i = j; continue;
+      }
+      if ('+-*/^()|[]{}'.includes(c)) {
+        let k = c; if ('[{'.includes(c)) k = '('; if (']}'.includes(c)) k = ')';
+        t.push({ k: 'op', v: k, sp }); i++; continue;
+      }
+      if (c === '_') throw err('Use "_" only for the base of a log, e.g. log_2(8).');
+      if (c === '±') throw err('Use ± only when listing answers, e.g. x = ±4.');
+      if (c === '=') throw err('Too many "=" signs.');
+      throw err(`I can't read "${c}".`);
+    }
+    return t;
+  }
+
+  function parse(str) {
+    const T = tokenize(str); let p = 0; let absDepth = 0;
+    if (!T.length) throw err('Nothing to read.');
+    const peek = () => T[p];
+    const next = () => T[p++];
+    const isOp = v => peek() && peek().k === 'op' && peek().v === v;
+    const expect = v => { if (!isOp(v)) throw err(v === ')' ? 'A bracket is missing ")".' : v === '|' ? 'A modulus sign "|" is missing.' : `Missing "${v}".`); next(); };
+
+    function expr() {
+      let a = term();
+      while (isOp('+') || isOp('-')) { const o = next().v; const b = term(); a = { t: o, a, b }; }
+      return a;
+    }
+    function startsPrimary() {
+      const k = peek(); if (!k) return false;
+      if (k.k !== 'op') return true;
+      if (k.v === '(') return true;
+      if (k.v === '|' && absDepth === 0) return true;
+      return false;
+    }
+    function term() {
+      let a = unary();
+      for (;;) {
+        if (isOp('*') || isOp('/')) { const o = next().v; const b = unary(); a = { t: o, a, b }; }
+        else if (startsPrimary()) { const b = power(); a = { t: '*', a, b, imp: true }; }
+        else break;
+      }
+      return a;
+    }
+    function unary() {
+      if (isOp('-')) { next(); return { t: 'neg', a: unary() }; }
+      if (isOp('+')) { next(); return unary(); }
+      return power();
+    }
+    function power() {
+      const base = primary();
+      if (isOp('^')) {
+        next();
+        let ex = unary();
+        // e^2x is read as e^(2x)
+        if (base.t === 'c' && base.v === 'e') {
+          while (peek() && !peek().sp && peek().k === 'var') ex = { t: '*', a: ex, b: primary(), imp: true };
+        }
+        return { t: '^', a: base, b: ex };
+      }
+      return base;
+    }
+    function fnArg() {
+      if (isOp('(')) { next(); const a = expr(); expect(')'); return a; }
+      if (!peek()) throw err('A log needs something after it.');
+      let arg = power();
+      while (peek() && (peek().k === 'num' || peek().k === 'var' || peek().k === 'const') && !peek().sp) arg = { t: '*', a: arg, b: power(), imp: true };
+      return arg;
+    }
+    function primary() {
+      const k = next();
+      if (!k) throw err('Your answer seems to stop too early.');
+      if (k.k === 'num') return { t: 'n', v: k.v, s: k.s };
+      if (k.k === 'var') return { t: 'v', v: k.v };
+      if (k.k === 'const') return { t: 'c', v: k.v };
+      if (k.k === 'fn') {
+        if (k.v === 'logb') {
+          const bt = next();
+          const base = bt.k === 'num' ? { t: 'n', v: bt.v, s: bt.s } : bt.k === 'var' ? { t: 'v', v: bt.v } : { t: 'c', v: 'e' };
+          return { t: 'lb', b: base, a: fnArg() };
+        }
+        return { t: 'f', f: k.v, a: fnArg() };
+      }
+      if (k.k === 'op' && k.v === '(') { const a = expr(); expect(')'); return a; }
+      if (k.k === 'op' && k.v === '|') { absDepth++; const a = expr(); absDepth--; expect('|'); return { t: 'f', f: 'abs', a }; }
+      if (k.k === 'op' && k.v === ')') throw err('There is an extra ")".');
+      throw err(`I wasn't expecting "${k.v}" there.`);
+    }
+    const tree = expr();
+    if (p < T.length) {
+      const k = T[p];
+      throw err(k.v === ')' ? 'There is an extra ")".' : `I wasn't expecting "${k.v}" there.`);
+    }
+    return tree;
+  }
+
+  function pw(b, e) {
+    if (b < 0 && !Number.isInteger(e)) {
+      for (let q = 3; q <= 15; q += 2) {
+        const pq = e * q;
+        if (Math.abs(pq - Math.round(pq)) < 1e-9) { const r = Math.pow(-b, e); return Math.round(pq) % 2 ? -r : r; }
+      }
+      return NaN;
+    }
+    return Math.pow(b, e);
+  }
+  function ev(n, env) {
+    if (typeof env === 'number') env = { x: env };
+    env = env || {};
+    switch (n.t) {
+      case 'n': return n.v;
+      case 'v': return env[n.v] !== undefined ? env[n.v] : NaN;
+      case 'c': return n.v === 'e' ? Math.E : Math.PI;
+      case '+': return ev(n.a, env) + ev(n.b, env);
+      case '-': return ev(n.a, env) - ev(n.b, env);
+      case '*': return ev(n.a, env) * ev(n.b, env);
+      case '/': return ev(n.a, env) / ev(n.b, env);
+      case '^': return pw(ev(n.a, env), ev(n.b, env));
+      case 'neg': return -ev(n.a, env);
+      case 'f': return FN[n.f](ev(n.a, env));
+      case 'lb': { const b = ev(n.b, env); if (!(b > 0) || b === 1) return NaN; return Math.log(ev(n.a, env)) / Math.log(b); }
+    }
+    return NaN;
+  }
+  function varsIn(n, set = new Set()) {
+    if (!n) return set;
+    if (n.t === 'v') set.add(n.v);
+    if (n.a) varsIn(n.a, set); if (n.b) varsIn(n.b, set);
+    return set;
+  }
+  const hasVar = n => varsIn(n).size > 0;
+
+  /* ---- TeX for the "reads as" preview ---- */
+  const isSum = n => n.t === '+' || n.t === '-';
+  const P = s => `\\left(${s}\\right)`;
+  function tex(n) {
+    switch (n.t) {
+      case 'n': return n.s ?? String(n.v);
+      case 'v': return n.v;
+      case 'c': return n.v === 'e' ? 'e' : '\\pi';
+      case '+': return `${tex(n.a)} + ${n.b.t === 'neg' ? P(tex(n.b)) : tex(n.b)}`;
+      case '-': return `${tex(n.a)} - ${isSum(n.b) || n.b.t === 'neg' ? P(tex(n.b)) : tex(n.b)}`;
+      case '*': {
+        const A = isSum(n.a) ? P(tex(n.a)) : tex(n.a);
+        const B = isSum(n.b) || n.b.t === 'neg' ? P(tex(n.b)) : tex(n.b);
+        const times = /[0-9.]$/.test(A) && /^[0-9.]/.test(B);
+        return A + (times ? ' \\times ' : ' ') + B;
+      }
+      case '/': return `\\dfrac{${tex(n.a)}}{${tex(n.b)}}`;
+      case '^': {
+        const atom = n.a.t === 'n' || n.a.t === 'v' || n.a.t === 'c' || (n.a.t === 'f' && (n.a.f === 'abs' || n.a.f === 'sqrt'));
+        return `${atom ? tex(n.a) : P(tex(n.a))}^{${tex(n.b)}}`;
+      }
+      case 'neg': return `-${isSum(n.a) || n.a.t === 'neg' ? P(tex(n.a)) : tex(n.a)}`;
+      case 'f':
+        if (n.f === 'sqrt') return `\\sqrt{${tex(n.a)}}`;
+        if (n.f === 'cbrt') return `\\sqrt[3]{${tex(n.a)}}`;
+        if (n.f === 'abs') return `\\left|${tex(n.a)}\\right|`;
+        if (n.f === 'exp') return `e^{${tex(n.a)}}`;
+        return `\\${n.f}${P(tex(n.a))}`;
+      case 'lb': return `\\log_{${tex(n.b)}}${P(tex(n.a))}`;
+    }
+    return '';
+  }
+
+  /* ---- helpers ---- */
+  const afterEquals = s => { const i = s.lastIndexOf('='); return i >= 0 ? s.slice(i + 1) : s; };
+
+  function readConst(raw) {
+    const s = normalise(raw);
+    const tree = parse(s);
+    if (hasVar(tree)) throw err('This answer should be a number, with no letters.');
+    const v = ev(tree, {});
+    if (!isFinite(v)) throw err("That value isn't defined (for example, the log of zero or a negative number).");
+    return { v, tree };
+  }
+
+  // how well does value a match the correct value c?
+  function numMatch(a, c) {
+    const d = Math.abs(a - c);
+    if (d <= 1e-9 * Math.max(1, Math.abs(c))) return 'exact';
+    if (c === 0) return d < 0.005 ? '3sf' : 'no';
+    const unit = Math.pow(10, Math.floor(Math.log10(Math.abs(c))) - 2);
+    if (d <= 0.5 * unit + 1e-12) return '3sf';
+    if (d <= 0.02 * Math.abs(c)) return 'close';
+    return 'no';
+  }
+
+  /* ---- inequality reading ---- */
+  function readIneq(raw) {
+    let s = normalise(raw).replace(/\s+/g, ' ').trim();
+    s = s.replace(/,?\s*\b[a-z]\s*(∈|\bin\b)\s*(r|ℝ)\b\s*,?/gi, ' ').trim();
+    const parts = s.split(/(<=|>=|!=|<|>)/).map(x => x.trim());
+    const isConst = str => { try { readConst(str); return true; } catch (e) { return false; } };
+    const res = { lo: -Infinity, loInc: false, hi: Infinity, hiInc: false, ne: null, label: '' };
+    const apply = (op, v) => {
+      if (op === '<') { res.hi = v; res.hiInc = false; }
+      else if (op === '<=') { res.hi = v; res.hiInc = true; }
+      else if (op === '>') { res.lo = v; res.loInc = false; }
+      else if (op === '>=') { res.lo = v; res.loInc = true; }
+    };
+    const flip = { '<': '>', '<=': '>=', '>': '<', '>=': '<=', '!=': '!=' };
+    if (parts.length === 3) {
+      const [A, op, B] = parts;
+      if (!A && !B) throw err('Write it like x > 1.');
+      let label, v, o;
+      if (isConst(B) && !isConst(A)) { label = A; v = readConst(B).v; o = op; }
+      else if (isConst(A) && !isConst(B)) { label = B; v = readConst(A).v; o = flip[op]; }
+      else if (!A) { label = ''; v = readConst(B).v; o = op; }
+      else throw err("I can't tell which side is the variable.");
+      res.label = label;
+      if (o === '!=') res.ne = v; else apply(o, v);
+      return res;
+    }
+    if (parts.length === 5) {
+      const [A, o1, L, o2, C] = parts;
+      if (!isConst(A) || !isConst(C)) throw err('Write a double inequality like 2 < x < 5.');
+      const a = readConst(A).v, c = readConst(C).v;
+      const up = ['<', '<='], down = ['>', '>='];
+      if (up.includes(o1) && up.includes(o2)) { res.lo = a; res.loInc = o1 === '<='; res.hi = c; res.hiInc = o2 === '<='; }
+      else if (down.includes(o1) && down.includes(o2)) { res.hi = a; res.hiInc = o1 === '>='; res.lo = c; res.loInc = o2 === '>='; }
+      else throw err('Both inequality signs should point the same way.');
+      res.label = L;
+      return res;
+    }
+    if (parts.length === 1) throw err('Use an inequality, e.g. x > 1.');
+    throw err("I can't read that inequality.");
+  }
+  function ineqTeX(r) {
+    const L = r.label || '\\square';
+    const f = v => String(Math.round(v * 1e6) / 1e6);
+    if (r.ne !== null) return `${L} \\neq ${f(r.ne)}`;
+    const lo = isFinite(r.lo), hi = isFinite(r.hi);
+    if (lo && hi) return `${f(r.lo)} ${r.loInc ? '\\leqslant' : '<'} ${L} ${r.hiInc ? '\\leqslant' : '<'} ${f(r.hi)}`;
+    if (lo) return `${L} ${r.loInc ? '\\geqslant' : '>'} ${f(r.lo)}`;
+    if (hi) return `${L} ${r.hiInc ? '\\leqslant' : '<'} ${f(r.hi)}`;
+    return L;
+  }
+  const same = (a, b) => (a === b) || (isFinite(a) && isFinite(b) && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)));
+
+  /* ---- list reading (x = ±4, 1 ± √2, ...) ---- */
+  function splitList(raw) {
+    const s = normalise(raw);
+    const items = s.split(/,|;|\bor\b|\band\b/i).map(x => afterEquals(x).trim()).filter(Boolean);
+    const out = [];
+    const expand = it => {
+      const i = it.indexOf('±');
+      if (i < 0) { out.push(it); return; }
+      expand(it.slice(0, i) + '+' + it.slice(i + 1));
+      expand(it.slice(0, i) + '-' + it.slice(i + 1));
+    };
+    items.forEach(it => expand(it.replace(/^\+/, '')));
+    return out;
+  }
+
+  /* ---- checkers: return {status, msg} where status in correct|partial|wrong|invalid|empty ---- */
+  const R = (status, msg = '') => ({ status, msg });
+
+  function checkNum(input, part) {
+    const s = afterEquals(normalise(input));
+    const r = readConst(s);
+    const c = readConst(part.a).v;
+    const m = numMatch(r.v, c);
+    for (const w of part.wrong || []) { const wm = numMatch(r.v, readConst(w.v).v); if ((wm === 'exact' || (w.sf && wm === '3sf')) && m !== 'exact') return R('wrong', w.msg); }
+    if (m === 'exact') return R('correct');
+    if (m === '3sf') return part.exact ? R('partial', 'Right value. Now give it exactly, without rounding.') : R('correct');
+    if (m === 'close') return R('partial', 'Very close. Check your rounding: give your answer to 3 significant figures.');
+    return R('wrong');
+  }
+
+  function checkList(input, part) {
+    const items = splitList(input);
+    if (!items.length) throw err('Nothing to read.');
+    const vals = items.map(it => readConst(it));
+    const exp = part.a.map(a => readConst(a).v);
+    const used = new Array(vals.length).fill(false);
+    let matched = 0, decimalUsed = false, closeOnly = false;
+    for (const c of exp) {
+      let found = -1, kind = '';
+      for (let i = 0; i < vals.length; i++) {
+        if (used[i]) continue;
+        const m = numMatch(vals[i].v, c);
+        if (m === 'exact' || m === '3sf') { found = i; kind = m; break; }
+      }
+      if (found < 0) {
+        for (let i = 0; i < vals.length; i++) if (!used[i] && numMatch(vals[i].v, c) === 'close') { found = i; kind = 'close'; break; }
+      }
+      if (found >= 0) {
+        used[found] = true; matched++;
+        if (kind === '3sf' && part.exact) decimalUsed = true;
+        if (kind === 'close') closeOnly = true;
+      }
+    }
+    const extras = vals.filter((v, i) => !used[i]);
+    for (const [rv, msg] of Object.entries(part.reject || {})) {
+      if (extras.some(e => numMatch(e.v, readConst(rv).v) === 'exact')) return R(matched === exp.length ? 'partial' : 'wrong', msg);
+    }
+    for (const w of part.wrong || []) {
+      if (extras.some(e => numMatch(e.v, readConst(w.v).v) === 'exact')) return R('wrong', w.msg);
+    }
+    const n = exp.length;
+    if (matched === n && !extras.length) {
+      if (decimalUsed) return R('partial', 'Right value. Now give it exactly, without rounding.');
+      if (closeOnly) return R('partial', 'Very close. Check your rounding: give your answer to 3 significant figures.');
+      return R('correct');
+    }
+    if (matched === 0) return R('wrong', n > 1 ? `There should be ${n} values.` : '');
+    const bits = [];
+    if (matched < n) bits.push(`${matched} of ${n} values correct. Some are missing.`);
+    else bits.push(`All ${n} correct values are there…`);
+    if (extras.length) bits.push(extras.length === 1 ? 'but one value is wrong.' : `but ${extras.length} values are wrong.`);
+    return R('partial', bits.join(' '));
+  }
+
+  function sameFn(t1, t2, vars, dom, tol = 1e-6) {
+    let ok = 0, bad = 0, close = 0;
+    const N = 41;
+    for (let i = 0; i < N; i++) {
+      const env = {};
+      vars.forEach((v, k) => { const f = ((i * (k * 7 + 3) * 0.6180339) + 0.37 + k * 0.29) % 1; env[v] = dom[0] + (dom[1] - dom[0]) * f; });
+      const c = ev(t2, env); if (!isFinite(c)) continue;
+      const v = ev(t1, env);
+      const d = Math.abs(v - c);
+      if (isFinite(v) && d <= tol * Math.max(1, Math.abs(c))) ok++;
+      else { bad++; if (isFinite(v) && d <= 0.01 * Math.max(1, Math.abs(c))) close++; }
+    }
+    return { equal: ok >= 5 && bad === 0, close: ok + close >= 5 && bad === close && bad > 0 };
+  }
+  const listVars = vs => vs.length === 1 ? vs[0] : vs.slice(0, -1).join(', ') + ' and ' + vs[vs.length - 1];
+  function checkExpr(input, part) {
+    const s = afterEquals(normalise(input));
+    const t = parse(s);
+    const ans = parse(normalise(part.a));
+    const vars = part.vars || ['x'];
+    const used = [...varsIn(t)];
+    const bad = used.filter(v => !vars.includes(v));
+    if (bad.length) return R('invalid', `Use only ${listVars(vars)} in your answer.`);
+    if (!used.length && hasVar(ans)) return R('wrong', `Your answer should be in terms of ${listVars(vars)}.`);
+    const dom = part.dom || [-3, 3];
+    const cmp = sameFn(t, ans, vars, dom);
+    if (cmp.equal) {
+      if (part.form && !(typeof part.form.re === 'string' ? new RegExp(part.form.re) : part.form.re).test(s.replace(/\s+/g, ''))) return R('partial', part.form.msg);
+      return R('correct');
+    }
+    for (const h of part.hints || []) {
+      if (sameFn(t, parse(normalise(h.e)), vars, dom).equal) return R('wrong', h.msg);
+    }
+    if (cmp.close) return R('partial', 'Very close. Use exact values (fractions, ln, e) rather than rounded decimals.');
+    return R('wrong');
+  }
+
+  function checkIneq(input, part) {
+    const r = readIneq(input);
+    const a = readIneq(part.a);
+    const valuesMatch = same(r.lo, a.lo) && same(r.hi, a.hi) && ((r.ne === null && a.ne === null) || (r.ne !== null && a.ne !== null && same(r.ne, a.ne)));
+    if (valuesMatch) {
+      const incOk = (r.loInc === a.loInc || !isFinite(a.lo)) && (r.hiInc === a.hiInc || !isFinite(a.hi));
+      if (!incOk) return R('wrong', 'Right boundary value. Check whether it should be included (> or ⩾).');
+      return R('correct');
+    }
+    return R('wrong');
+  }
+
+  // unions: "x < -2 or x > 3"
+  function readIneqSet(raw) {
+    const s = normalise(raw);
+    const pieces = s.split(/\bor\b|∪|,|;/i).map(x => x.trim()).filter(Boolean);
+    if (!pieces.length) throw err('Nothing to read.');
+    return pieces.map(readIneq);
+  }
+  const sameIv = (r, a) => same(r.lo, a.lo) && same(r.hi, a.hi) && (r.loInc === a.loInc || !isFinite(a.lo)) && (r.hiInc === a.hiInc || !isFinite(a.hi)) && ((r.ne === null && a.ne === null) || (r.ne !== null && a.ne !== null && same(r.ne, a.ne)));
+  const sameEnds = (r, a) => same(r.lo, a.lo) && same(r.hi, a.hi);
+  function checkIneqSet(input, part) {
+    const got = readIneqSet(input);
+    const exp = part.a.map(readIneq);
+    const used = new Array(got.length).fill(false);
+    let full = 0, ends = 0;
+    for (const e of exp) {
+      let k = got.findIndex((g, i) => !used[i] && sameIv(g, e));
+      if (k >= 0) { used[k] = true; full++; continue; }
+      k = got.findIndex((g, i) => !used[i] && sameEnds(g, e));
+      if (k >= 0) { used[k] = true; ends++; }
+    }
+    const extra = used.filter(u => !u).length;
+    if (full === exp.length && !extra) return R('correct');
+    if (full + ends === exp.length && !extra) return R('partial', 'Right critical values. Check whether each end should be included (< or ⩽).');
+    if (exp.length === 2 && got.length === 1 && isFinite(got[0].lo) && isFinite(got[0].hi)) {
+      const lo = exp.map(e => e.hi).filter(isFinite), hi = exp.map(e => e.lo).filter(isFinite);
+      if (lo.length && hi.length && same(got[0].lo, lo[0]) && same(got[0].hi, hi[0])) return R('wrong', 'Right critical values, but the wrong region: the answer is the two outside parts, not the part in between.');
+    }
+    if (exp.length === 1 && got.length === 2 && isFinite(exp[0].lo) && isFinite(exp[0].hi)) {
+      const g = got.map(x => isFinite(x.hi) ? x.hi : x.lo);
+      if (g.some(v => same(v, exp[0].lo)) && g.some(v => same(v, exp[0].hi))) return R('wrong', 'Right critical values, but the wrong region: the answer is the part in between.');
+    }
+    if (full + ends > 0) return R('partial', `${full + ends} of ${exp.length} parts right.`);
+    return R('wrong');
+  }
+  // several coordinate pairs: "(3, 4), (-4, -3)"
+  function groups(s) {
+    const out = []; let depth = 0, start = -1;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (c === '(') { if (depth === 0) start = i; depth++; }
+      else if (c === ')') { depth--; if (depth === 0 && start >= 0) { out.push(s.slice(start + 1, i)); start = -1; } if (depth < 0) throw err('There is an extra ")".'); }
+    }
+    if (depth !== 0) throw err('A bracket is missing ")".');
+    return out;
+  }
+  function splitTop(g) {
+    let depth = 0;
+    for (let i = 0; i < g.length; i++) { const c = g[i]; if (c === '(') depth++; else if (c === ')') depth--; else if (c === ',' && depth === 0) return [g.slice(0, i), g.slice(i + 1)]; }
+    throw err('Write each point like (3, 4).');
+  }
+  function readPoints(raw) {
+    const s = normalise(raw);
+    const gs = groups(s);
+    if (!gs.length) throw err('Write each point in brackets, like (3, 4), (−4, −3).');
+    return gs.map(g => splitTop(g).map(t => readConst(t)));
+  }
+  function checkPoints(input, part) {
+    const got = readPoints(input);
+    const exp = part.a.map(a => readPoints(a)[0].map(p => p.v));
+    const good = (a, c) => { const m = numMatch(a, c); return m === 'exact' || (m === '3sf' && !part.exact); };
+    const used = new Array(got.length).fill(false);
+    let n = 0, swapped = 0, half = 0;
+    for (const [cx, cy] of exp) {
+      let k = got.findIndex((g, i) => !used[i] && good(g[0].v, cx) && good(g[1].v, cy));
+      if (k >= 0) { used[k] = true; n++; continue; }
+      k = got.findIndex((g, i) => !used[i] && good(g[0].v, cy) && good(g[1].v, cx));
+      if (k >= 0) { used[k] = true; swapped++; continue; }
+      k = got.findIndex((g, i) => !used[i] && (good(g[0].v, cx) || good(g[1].v, cy)));
+      if (k >= 0) { used[k] = true; half++; }
+    }
+    const extra = used.filter(u => !u).length;
+    if (n === exp.length && !extra) return R('correct');
+    if (swapped) return R('wrong', 'Some coordinates look the wrong way round. Write each point as (x, y).');
+    if (n + half === exp.length && !extra && half) return R('partial', 'One coordinate is wrong in at least one point. Find each y-value from the LINEAR equation.');
+    if (n > 0) return R('partial', `${n} of ${exp.length} points correct.` + (extra ? ' One or more points are wrong.' : ' A point is missing.'));
+    return R('wrong', exp.length > 1 ? `There should be ${exp.length} points.` : '');
+  }
+
+  function readPoint(raw) {
+    const s = normalise(raw);
+    const m = s.match(/^\(\s*([^,]+?)\s*,\s*([^,]+?)\s*\)$/) || s.match(/^([^,()]+?)\s*,\s*([^,()]+?)$/);
+    if (!m) throw err('Write coordinates like (3, 4).');
+    return [readConst(m[1]), readConst(m[2])];
+  }
+  function checkPoint(input, part) {
+    const [x, y] = readPoint(input);
+    const [cx, cy] = readPoint(part.a).map(p => p.v);
+    const mx = numMatch(x.v, cx), my = numMatch(y.v, cy);
+    const good = m => m === 'exact' || (m === '3sf' && !part.exact);
+    if (mx === 'exact' && my === 'exact') return R('correct');
+    if (good(mx) && good(my)) return R('correct');
+    if ((mx === 'exact' || mx === '3sf') && (my === 'exact' || my === '3sf')) return R('partial', 'Right point. Now give the coordinates exactly (for example, using ln).');
+    if (good(mx) || good(my)) return R('partial', good(mx) ? 'The x-coordinate is right. Check the y-coordinate.' : 'The y-coordinate is right. Check the x-coordinate.');
+    if (good(numMatch(x.v, cy)) && good(numMatch(y.v, cx))) return R('wrong', 'The coordinates look the wrong way round. Write (x, y).');
+    return R('wrong');
+  }
+
+  function readLine(raw) {
+    const s = normalise(raw).replace(/\s+/g, '').toLowerCase();
+    const m = s.match(/^([xy])=(.+)$/);
+    if (!m) throw err('Write the equation of the line, e.g. y = 3 or x = −2.');
+    return { v: m[1], c: readConst(m[2]).v };
+  }
+  function checkLine(input, part) {
+    const r = readLine(input), a = readLine(part.a);
+    if (r.v === a.v && same(r.c, a.c)) return R('correct');
+    if (r.v !== a.v && same(r.c, a.c)) return R('wrong', a.v === 'y' ? 'This asymptote is horizontal, so its equation is y = …' : 'This asymptote is vertical, so its equation is x = …');
+    return R('wrong');
+  }
+
+  /* ---- fill-in-the-boxes: values is an array, one per slot ---- */
+  function checkSlot(val, slot) {
+    if (val == null || String(val).trim() === '') return 'empty';
+    try {
+      if (slot.t === 'expr') return checkExpr(val, slot).status;
+      const r = readConst(afterEquals(normalise(val)));
+      const m = numMatch(r.v, readConst(slot.a).v);
+      return m === 'exact' ? 'correct' : 'wrong';
+    } catch (e) { return 'invalid'; }
+  }
+  function checkFill(values, part) {
+    const slots = part.slots;
+    const st = slots.map((s, i) => checkSlot(values && values[i], s));
+    if (st.every(s => s === 'empty')) return { status: 'empty', msg: '', slots: st };
+    if (st.every(s => s === 'correct')) return { status: 'correct', msg: '', slots: st };
+    const c = st.filter(s => s === 'correct').length, empty = st.filter(s => s === 'empty').length;
+    if (st.includes('invalid')) return { status: 'invalid', msg: "I can't read one of the boxes. Type a number, e.g. 3, −2 or 1/8.", slots: st };
+    let msg = '';
+    if (part.wrongs) for (const w of part.wrongs) if (w.v.every((v, i) => v == null || checkSlot(values[i], { a: v }) === 'correct')) { msg = w.msg; break; }
+    if (!msg) msg = empty ? `Fill in every box (${empty} still empty).` : `${c} of ${slots.length} boxes are correct.`;
+    return { status: c ? 'partial' : 'wrong', msg, slots: st };
+  }
+
+  function check(input, part) {
+    if (part.t === 'fill') return checkFill(input, part);
+    if (input == null || String(input).trim() === '') return R('empty');
+    try {
+      switch (part.t) {
+        case 'num': return checkNum(input, part);
+        case 'list': return checkList(input, part);
+        case 'expr': return checkExpr(input, part);
+        case 'ineq': return checkIneq(input, part);
+        case 'ineqs': return checkIneqSet(input, part);
+        case 'points': return checkPoints(input, part);
+        case 'point': return checkPoint(input, part);
+        case 'line': return checkLine(input, part);
+        case 'choice': return R(+input === part.a ? 'correct' : 'wrong');
+      }
+    } catch (e) {
+      if (e instanceof ReadError) return R('invalid', e.message);
+      return R('invalid', "I can't read that answer.");
+    }
+    return R('invalid');
+  }
+
+  /* ---- live "reads as" preview: returns {tex} or {error} or null ---- */
+  function preview(input, part) {
+    if (!input || !String(input).trim()) return null;
+    try {
+      switch (part.t) {
+        case 'num': { const r = readConst(afterEquals(normalise(input))); return { tex: tex(r.tree) }; }
+        case 'expr': { const t = parse(afterEquals(normalise(input))); return { tex: tex(t) }; }
+        case 'list': {
+          const items = splitList(input);
+          const trees = items.map(it => tex(readConst(it).tree));
+          return { tex: (part.noX ? '' : (part.letter || 'x') + ' = ') + trees.join(',\\ \\ ') };
+        }
+        case 'ineq': return { tex: ineqTeX(readIneq(input)) };
+        case 'ineqs': return { tex: readIneqSet(input).map(ineqTeX).join('\\ \\text{ or }\\ ') };
+        case 'points': return { tex: readPoints(input).map(([x, y]) => `\\left(${tex(x.tree)},\\ ${tex(y.tree)}\\right)`).join(',\\ \\ ') };
+        case 'point': { const [x, y] = readPoint(input); return { tex: `\\left(${tex(x.tree)},\\ ${tex(y.tree)}\\right)` }; }
+        case 'line': { const r = readLine(input); return { tex: `${r.v} = ${Math.round(r.c * 1e6) / 1e6}` }; }
+      }
+    } catch (e) {
+      return { error: e instanceof ReadError ? e.message : "I can't read that yet." };
+    }
+    return null;
+  }
+  function previewSlot(input, slot) {
+    if (!input || !String(input).trim()) return null;
+    try {
+      const t = parse(afterEquals(normalise(input)));
+      if (slot.t !== 'expr' && hasVar(t)) return { error: 'This box needs a number.' };
+      return { tex: tex(t) };
+    } catch (e) { return { error: e instanceof ReadError ? e.message : "I can't read that yet." }; }
+  }
+
+  return { check, preview, previewSlot, parse, ev, normalise, tex, readConst };
+})();
+if (typeof module !== 'undefined') module.exports = Engine;
