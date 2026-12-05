@@ -1,0 +1,142 @@
+{
+  "papers": 8,
+  "total_marks": 637,
+  "topics": {
+    "01": {
+      "name": "Functions",
+      "marks": 47,
+      "share": 0.0738,
+      "per_paper": 5.9,
+      "papers_with_topic": 6,
+      "marks_also_used_in": 1
+    },
+    "02": {
+      "name": "Quadratic functions",
+      "marks": 15,
+      "share": 0.0235,
+      "per_paper": 1.9,
+      "papers_with_topic": 3,
+      "marks_also_used_in": 22
+    },
+    "03": {
+      "name": "Factors of polynomials",
+      "marks": 25,
+      "share": 0.0392,
+      "per_paper": 3.1,
+      "papers_with_topic": 4,
+      "marks_also_used_in": 0
+    },
+    "04": {
+      "name": "Equations, inequalities and graphs",
+      "marks": 32,
+      "share": 0.0502,
+      "per_paper": 4.0,
+      "papers_with_topic": 7,
+      "marks_also_used_in": 16
+    },
+    "05": {
+      "name": "Simultaneous equations",
+      "marks": 0,
+      "share": 0.0,
+      "per_paper": 0.0,
+      "papers_with_topic": 0,
+      "marks_also_used_in": 8
+    },
+    "06": {
+      "name": "Logarithmic and exponential functions",
+      "marks": 39,
+      "share": 0.0612,
+      "per_paper": 4.9,
+      "papers_with_topic": 5,
+      "marks_also_used_in": 31
+    },
+    "07": {
+      "name": "Straight-line graphs",
+      "marks": 28,
+      "share": 0.044,
+      "per_paper": 3.5,
+      "papers_with_topic": 5,
+      "marks_also_used_in": 54
+    },
+    "08": {
+      "name": "Coordinate geometry of the circle",
+      "marks": 37,
+      "share": 0.0581,
+      "per_paper": 4.6,
+      "papers_with_topic": 5,
+      "marks_also_used_in": 0
+    },
+    "09": {
+      "name": "Circular measure",
+      "marks": 29,
+      "share": 0.0455,
+      "per_paper": 3.6,
+      "papers_with_topic": 4,
+      "marks_also_used_in": 0
+    },
+    "10": {
+      "name": "Trigonometry",
+      "marks": 70,
+      "share": 0.1099,
+      "per_paper": 8.8,
+      "papers_with_topic": 7,
+      "marks_also_used_in": 19
+    },
+    "11": {
+      "name": "Permutations and combinations",
+      "marks": 32,
+      "share": 0.0502,
+      "per_paper": 4.0,
+      "papers_with_topic": 7,
+      "marks_also_used_in": 0
+    },
+    "12": {
+      "name": "Series",
+      "marks": 71,
+      "share": 0.1115,
+      "per_paper": 8.9,
+      "papers_with_topic": 8,
+      "marks_also_used_in": 0
+    },
+    "13": {
+      "name": "Vectors in two dimensions",
+      "marks": 37,
+      "share": 0.0581,
+      "per_paper": 4.6,
+      "papers_with_topic": 5,
+      "marks_also_used_in": 0
+    },
+    "14a": {
+      "name": "Differentiation",
+      "marks": 19,
+      "share": 0.0298,
+      "per_paper": 2.4,
+      "papers_with_topic": 6,
+      "marks_also_used_in": 43
+    },
+    "14b": {
+      "name": "Applications of differentiation",
+      "marks": 67,
+      "share": 0.1052,
+      "per_paper": 8.4,
+      "papers_with_topic": 7,
+      "marks_also_used_in": 0
+    },
+    "14c": {
+      "name": "Integration",
+      "marks": 61,
+      "share": 0.0958,
+      "per_paper": 7.6,
+      "papers_with_topic": 7,
+      "marks_also_used_in": 0
+    },
+    "14d": {
+      "name": "Kinematics",
+      "marks": 28,
+      "share": 0.044,
+      "per_paper": 3.5,
+      "papers_with_topic": 4,
+      "marks_also_used_in": 0
+    }
+  }
+}
