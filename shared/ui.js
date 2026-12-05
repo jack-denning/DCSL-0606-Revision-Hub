@@ -104,11 +104,40 @@
     panels[sec.id] = panel; main.appendChild(panel);
   });
 
+  /* ---------- tidying the box as you type: x^2 → x², sqrt → √, >= → ⩾ ---------- */
+  const SUPD = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+  const PLAIN = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
+  const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻';
+  function tidyEnd(pre) {
+    let m;
+    // a power: ^ then a digit (or a minus sign) becomes a superscript, and following digits stay up
+    if ((m = pre.match(/\^(\d)$/))) return pre.slice(0, -2) + SUPD[m[1]];
+    if (/\^-$/.test(pre)) return pre.slice(0, -2) + '⁻';
+    if ((m = pre.match(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻](\d)$/))) return pre.slice(0, -1) + SUPD[m[1]];
+    // a letter, bracket, point or slash straight after a superscript: put it back as ^… so e^2x and x^0.5 read as typed
+    if ((m = pre.match(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)([a-zA-Z(.\/])$/))) return pre.slice(0, -(m[1].length + 1)) + '^' + [...m[1]].map(c => PLAIN[c]).join('') + m[2];
+    if (/sqrt$/i.test(pre)) return pre.slice(0, -4) + '√';
+    if (/(^|[^a-z])pi$/i.test(pre)) return pre.slice(0, -2) + 'π';
+    if (/>=$/.test(pre)) return pre.slice(0, -2) + '⩾';
+    if (/<=$/.test(pre)) return pre.slice(0, -2) + '⩽';
+    if (/!=$/.test(pre)) return pre.slice(0, -2) + '≠';
+    if (/\+-$/.test(pre)) return pre.slice(0, -2) + '±';
+    if (/\*$/.test(pre) && !/\*\*$/.test(pre)) return pre.slice(0, -1) + '×';
+    return null;
+  }
+  function tidy(inp, e) {
+    if (!e || e.inputType !== 'insertText' || inp.selectionStart !== inp.selectionEnd) return;
+    const c = inp.selectionStart, pre = inp.value.slice(0, c), post = inp.value.slice(c);
+    const t = tidyEnd(pre);
+    if (t === null || t === pre) return;
+    inp.value = t + post; inp.setSelectionRange(t.length, t.length);
+  }
+
   function hookInput(inp, id, secId, onChange) {
     inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false;
     inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocorrect', 'off');
     inp.addEventListener('focus', () => { lastInput = inp; });
-    inp.addEventListener('input', onChange);
+    inp.addEventListener('input', e => { tidy(inp, e); onChange(e); });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkPart(id); updateScore(secId, false); saveProgress(); } });
   }
 
@@ -245,9 +274,21 @@
   /* ---------- preview, checking, scoring ---------- */
   // The "Reads as" line under answer boxes. Set to true to bring it back.
   const SHOW_READS_AS = false;
+  // Show the answer as typeset maths, but only when it holds something plain text shows badly:
+  // a fraction, a power that is not a single superscript, a root or a log base. Set to false to switch it off.
+  const SHOW_MATHS = true;
+  const NEEDS_MATHS = /[\/^√]|sqrt|log_|[⁰¹²³⁴⁵⁶⁷⁸⁹]{2}/i;
+  function showMaths(r, res) {
+    if (!res || res.error) { r.pv.innerHTML = ''; r.pv.className = 'pv'; return; }
+    r.pv.className = 'pv look'; r.pv.innerHTML = K(res.tex);
+  }
   function updatePreview(id, val) {
     const r = registry[id];
-    if (!SHOW_READS_AS) { r.pv.innerHTML = ''; return; }
+    if (!SHOW_READS_AS) {
+      if (SHOW_MATHS && val && NEEDS_MATHS.test(val)) showMaths(r, Engine.preview(val, r.part));
+      else { r.pv.innerHTML = ''; r.pv.className = 'pv'; }
+      return;
+    }
     const res = Engine.preview(val, r.part);
     if (!res) { r.pv.innerHTML = ''; r.pv.className = 'pv'; return; }
     if (res.error) { r.pv.className = 'pv err'; r.pv.textContent = res.error; return; }
@@ -255,7 +296,11 @@
   }
   function updateSlotPreview(id, si, val) {
     const r = registry[id]; const slot = r.part.slots[si];
-    if (!SHOW_READS_AS) { r.pv.innerHTML = ''; return; }
+    if (!SHOW_READS_AS) {
+      if (SHOW_MATHS && val && NEEDS_MATHS.test(val)) showMaths(r, Engine.previewSlot(val, slot));
+      else { r.pv.innerHTML = ''; r.pv.className = 'pv'; }
+      return;
+    }
     // only show a preview where the box holds something more than a plain number
     if (!val || /^\s*-?\d+(\.\d+)?\s*$/.test(val)) { r.pv.innerHTML = ''; r.pv.className = 'pv'; return; }
     const res = Engine.previewSlot(val, slot);
@@ -365,8 +410,8 @@
   /* ---------- symbol keys ---------- */
   // a booklet can choose its own keys with keys: [...] in its WORKSHEET; each key is [label, text to insert, cursor steps back]
   const KEYSETS = {
-    x2: ['x²', '^2'], pow: ['xⁿ', '^'], sqrt: ['√', '√('], exp: ['eˣ', 'e^('], ln: ['ln', 'ln('], lg: ['lg', 'lg('], logb: ['logₐ', 'log_'],
-    br: ['( )', '()', 1], ge: ['⩾', ' ⩾ '], pm: ['±', '±'], pi: ['π', 'π'], sin: ['sin', 'sin('], cos: ['cos', 'cos('], tan: ['tan', 'tan('],
+    x2: ['x²', '²'], pow: ['xⁿ', '^'], sqrt: ['√', '√()', 1], exp: ['eˣ', 'e^('], ln: ['ln', 'ln('], lg: ['lg', 'lg('], logb: ['logₐ', 'log_'],
+    br: ['( )', '()', 1], ge: ['⩾', '⩾'], pm: ['±', '±'], pi: ['π', 'π'], sin: ['sin', 'sin('], cos: ['cos', 'cos('], tan: ['tan', 'tan('],
     deg: ['°', '°'], i: ['i', 'i'], j: ['j', 'j'], a: ['a', 'a'], b: ['b', 'b'], c: ['+ c', ' + c'], fact: ['n!', '!'], frac: ['a/b', '/']
   };
   const KEYS = (W.keys || ['x2', 'pow', 'sqrt', 'exp', 'ln', 'lg', 'logb', 'br', 'ge', 'pm']).map(k => KEYSETS[k]);

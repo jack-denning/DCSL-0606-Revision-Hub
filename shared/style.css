@@ -220,3 +220,6 @@ a.course:hover{text-decoration:underline}
 /* never let an inline equation break across lines */
 .katex{white-space:nowrap}
 .lawrow{display:inline-block;margin-right:1.4em}
+/* typeset maths under a box, only for fractions, roots and longer powers */
+.pv.look{color:var(--ink,#1d2329);padding-top:4px}
+.pv.look .katex{display:inline-block;font-size:1.18em;background:#f3f6fa;border:1px solid #e3e8ef;border-radius:6px;padding:5px 10px;line-height:1.2}

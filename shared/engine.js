@@ -11,13 +11,15 @@ const Engine = (() => {
   // longest first, so "tan" is not read as t·a·n and "cosec" not as cos·e·c
   const WORDS = ['sqrt', 'cbrt', 'exp', 'abs', 'log', 'lg', 'ln', 'pi', 'e', ...TRIG, ...VARS].sort((a, b) => b.length - a.length);
 
+  const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
   class ReadError extends Error {}
   const err = m => new ReadError(m);
 
   function normalise(s) {
     return String(s)
       .replace(/[−–—]/g, '-').replace(/[×·∙]/g, '*').replace(/÷/g, '/')
-      .replace(/⁻¹/g, '^(-1)').replace(/²/g, '^2').replace(/³/g, '^3')
+      // superscripts typed or tidied in the box: x², x⁻¹, 2¹⁰
+      .replace(/⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => '^(' + [...m].map(c => SUP[c]).join('') + ')').replace(/⁻/g, '^-')
       .replace(/½/g, '(1/2)').replace(/⅓/g, '(1/3)').replace(/¼/g, '(1/4)').replace(/⅔/g, '(2/3)').replace(/¾/g, '(3/4)')
       .replace(/√/g, 'sqrt').replace(/∛/g, 'cbrt').replace(/π/g, 'pi')
       .replace(/₀/g, '_0').replace(/₁/g, '_1').replace(/₂/g, '_2').replace(/₃/g, '_3').replace(/₄/g, '_4')
@@ -216,7 +218,7 @@ const Engine = (() => {
       case '*': {
         const A = isSum(n.a) ? P(tex(n.a)) : tex(n.a);
         const B = isSum(n.b) || n.b.t === 'neg' ? P(tex(n.b)) : tex(n.b);
-        const times = /[0-9.]$/.test(A) && /^[0-9.]/.test(B);
+        const times = /^[0-9.]/.test(B);
         return A + (times ? ' \\times ' : ' ') + B;
       }
       case '/': return `\\dfrac{${tex(n.a)}}{${tex(n.b)}}`;
@@ -279,21 +281,22 @@ const Engine = (() => {
       const [A, op, B] = parts;
       if (!A && !B) throw err('Write it like x > 1.');
       let label, v, o;
-      if (isConst(B) && !isConst(A)) { label = A; v = readConst(B).v; o = op; }
-      else if (isConst(A) && !isConst(B)) { label = B; v = readConst(A).v; o = flip[op]; }
-      else if (!A) { label = ''; v = readConst(B).v; o = op; }
+      let vt;
+      if (isConst(B) && !isConst(A)) { label = A; vt = readConst(B); o = op; }
+      else if (isConst(A) && !isConst(B)) { label = B; vt = readConst(A); o = flip[op]; }
+      else if (!A) { label = ''; vt = readConst(B); o = op; }
       else throw err("I can't tell which side is the variable.");
-      res.label = label;
-      if (o === '!=') res.ne = v; else apply(o, v);
+      v = vt.v; res.label = label;
+      if (o === '!=') { res.ne = v; res.neT = tex(vt.tree); } else { apply(o, v); if (o === '<' || o === '<=') res.hiT = tex(vt.tree); else res.loT = tex(vt.tree); }
       return res;
     }
     if (parts.length === 5) {
       const [A, o1, L, o2, C] = parts;
       if (!isConst(A) || !isConst(C)) throw err('Write a double inequality like 2 < x < 5.');
-      const a = readConst(A).v, c = readConst(C).v;
+      const ra = readConst(A), rc = readConst(C), a = ra.v, c = rc.v;
       const up = ['<', '<='], down = ['>', '>='];
-      if (up.includes(o1) && up.includes(o2)) { res.lo = a; res.loInc = o1 === '<='; res.hi = c; res.hiInc = o2 === '<='; }
-      else if (down.includes(o1) && down.includes(o2)) { res.hi = a; res.hiInc = o1 === '>='; res.lo = c; res.loInc = o2 === '>='; }
+      if (up.includes(o1) && up.includes(o2)) { res.lo = a; res.loInc = o1 === '<='; res.hi = c; res.hiInc = o2 === '<='; res.loT = tex(ra.tree); res.hiT = tex(rc.tree); }
+      else if (down.includes(o1) && down.includes(o2)) { res.hi = a; res.hiInc = o1 === '>='; res.lo = c; res.loInc = o2 === '>='; res.hiT = tex(ra.tree); res.loT = tex(rc.tree); }
       else throw err('Both inequality signs should point the same way.');
       res.label = L;
       return res;
@@ -304,11 +307,12 @@ const Engine = (() => {
   function ineqTeX(r) {
     const L = r.label || '\\square';
     const f = v => String(Math.round(v * 1e6) / 1e6);
-    if (r.ne !== null) return `${L} \\neq ${f(r.ne)}`;
+    const LO = r.loT || f(r.lo), HI = r.hiT || f(r.hi);
+    if (r.ne !== null) return `${L} \\neq ${r.neT || f(r.ne)}`;
     const lo = isFinite(r.lo), hi = isFinite(r.hi);
-    if (lo && hi) return `${f(r.lo)} ${r.loInc ? '\\leqslant' : '<'} ${L} ${r.hiInc ? '\\leqslant' : '<'} ${f(r.hi)}`;
-    if (lo) return `${L} ${r.loInc ? '\\geqslant' : '>'} ${f(r.lo)}`;
-    if (hi) return `${L} ${r.hiInc ? '\\leqslant' : '<'} ${f(r.hi)}`;
+    if (lo && hi) return `${LO} ${r.loInc ? '\\leqslant' : '<'} ${L} ${r.hiInc ? '\\leqslant' : '<'} ${HI}`;
+    if (lo) return `${L} ${r.loInc ? '\\geqslant' : '>'} ${LO}`;
+    if (hi) return `${L} ${r.hiInc ? '\\leqslant' : '<'} ${HI}`;
     return L;
   }
   const same = (a, b) => (a === b) || (isFinite(a) && isFinite(b) && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)));
@@ -695,7 +699,11 @@ const Engine = (() => {
     try {
       switch (part.t) {
         case 'num': { const r = readConst(afterEquals(normalise(input))); return { tex: tex(r.tree) }; }
-        case 'expr': { const t = parse(afterEquals(normalise(input))); return { tex: tex(t) }; }
+        case 'expr': {
+          let s = afterEquals(normalise(input)), c = '';
+          const m = part.plusC && s.match(/^(.*?)\s*\+\s*([ckCKA])\s*$/); if (m) { s = m[1]; c = ' + ' + m[2]; }
+          return { tex: tex(parse(s)) + c };
+        }
         case 'list': {
           const items = splitList(input);
           const trees = items.map(it => tex(readConst(it).tree));
