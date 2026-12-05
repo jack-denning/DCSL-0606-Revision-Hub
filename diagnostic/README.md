@@ -40,6 +40,19 @@ This folder holds the groundwork for the 0606 diagnostic test. It isn't linked f
 
 Plan: about 30 questions at most, chosen one at a time. The next question is the skill where the result is both most uncertain and most important (direct marks + half supported marks). Stop early once every skill is clearly secure or clearly not. Strong students finish in about 20 questions. The figures depend on the simulated students, so tune them with real results.
 
+## The diagnostic page (preview: Algebra and functions only)
+
+- **Page:** `diagnostic/index.html`. Add `?preview` to the address to see the teacher panel: why each question was chosen, the accepted answer, each skill's chance of being secure, and buttons to show the report or reset.
+- **Questions:** `items.js`. Each item tests one skill and belongs to a version (A, B, C, …). A version needs two items per skill. On a retake the page uses a version the student hasn't taken yet, and reuses old ones once all have been taken. Check with `node diagnostic/test.js`.
+- **Model:** `estimate.js` runs the probability model from `simulate.py` in the browser. It uses 20,000 imagined students and a fixed seed, so estimates are rebuilt from the stored answers. Questions are chosen like this:
+  - every topic in a section gets at least one question, starting with its most advanced skill
+  - after that, the next question goes to the skill that is most uncertain × most important
+  - the section stops when every skill is below 15% or above 95%, or when it reaches its cap (10 for algebra)
+- **During the test:** students enter only their name. There are no hints, no feedback and no timer, and a "Don't know" button. Each question shows the calculator or no-calculator icon.
+- **Storage:** one record per student in `localStorage['0606-diagnostic']`. It holds the name, the versions taken, the current attempt (each answer: item, skill, what was typed, right/wrong/partly/don't know) and the previous attempt's verdicts only, for "Last time". Older attempts are not kept.
+- **Export:** "Download my results" saves a CSV with one row per skill (name, date, version, section, skill, result, chance, Start here, previous result). It's the same shape a Power Automate flow to Excel would send later.
+- **Report:** a first version with Start here, Then and Secure. To be refined once all sections have questions.
+
 ## How the report will balance everything
 
 Each weak skill gets a score: how weak it is × (its direct marks + half its supported marks). Then:
