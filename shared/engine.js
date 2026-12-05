@@ -608,6 +608,37 @@ const Engine = (() => {
     } catch (e) { return { error: e instanceof ReadError ? e.message : "I can't read that yet." }; }
   }
 
-  return { check, preview, previewSlot, parse, ev, normalise, tex, readConst };
+  /* ---------- plotting a graph: key points ---------- */
+  // Grid the points snap to: every 0.5 across (0.25 if a key point needs it), and half a y grid step up.
+  function plotSnap(g) {
+    const keys = g.pts || [];
+    const on = (v, st) => Math.abs(v / st - Math.round(v / st)) < 1e-9;
+    // a key point at a quarter (such as x = 7/4) needs the finer grid; irrational ones such as ln 5 don't count
+    return { x: keys.some(k => on(k[0], 0.25) && !on(k[0], 0.5)) ? 0.25 : 0.5, y: (g.ystep || g.step || 1) / 2 };
+  }
+  // pts: [[x, y], ...] placed by the student. Returns {status, msg, marks: ['ok'|'no', ...]}.
+  // A point is right if it is on the curve to within half a snap step up, or is the nearest grid point
+  // to a key point (key points such as (ln 5, 0) are not on the grid). At least MIN_PTS points show the shape.
+  const MIN_PTS = 3;
+  function checkPlot(pts, g) {
+    const sn = plotSnap(g), ty = sn.y / 2 + 1e-9, tx = sn.x / 2 - 1e-9;
+    const curves = g.fns.filter(fn => !fn.dash);
+    const keys = g.pts || [];
+    const nearKey = (x, y, k) => Math.abs(x - k[0]) <= tx && Math.abs(y - k[1]) <= ty;
+    const onCurve = (x, y) => keys.some(k => nearKey(x, y, k)) || curves.some(fn => {
+      const [a, b] = fn.dom || g.x; return x >= a - 1e-9 && x <= b + 1e-9 && Math.abs(fn.f(x) - y) <= ty; });
+    pts = pts || [];
+    const onAxis = k => Math.abs(k[0]) < 1e-9 || Math.abs(k[1]) < 1e-9;
+    const where = 'where it meets the axes' + (keys.some(k => !onAxis(k)) ? ' and the vertex' : '');
+    if (!pts.length) return { status: 'empty', msg: `Tap the grid to plot the key points: ${where}.`, marks: [] };
+    const marks = pts.map(([x, y]) => onCurve(x, y) ? 'ok' : 'no');
+    const wrong = marks.filter(m => m === 'no').length;
+    const missing = keys.filter(k => !pts.some(([x, y]) => nearKey(x, y, k))).length;
+    if (wrong) return { status: 'wrong', marks, msg: `${wrong} of your points ${wrong > 1 ? 'are' : 'is'} not on the graph (shown in red). Check ${wrong > 1 ? 'them' : 'it'} with the equation.` };
+    if (missing) return { status: 'partial', marks, msg: `All your points are on the graph. There ${missing > 1 ? 'are' : 'is'} still ${missing} key point${missing > 1 ? 's' : ''} to plot: look for ${where}.` };
+    if (pts.length < MIN_PTS) return { status: 'partial', marks, msg: `Your key point${keys.length > 1 ? 's are' : ' is'} right. Plot ${MIN_PTS - pts.length > 1 ? MIN_PTS - pts.length + ' more points' : 'one more point'} on the graph to show its shape.` };
+    return { status: 'correct', marks, msg: `Well done! Your points are all on the graph.` };
+  }
+  return { check, preview, previewSlot, parse, ev, normalise, tex, readConst, checkPlot, plotSnap };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

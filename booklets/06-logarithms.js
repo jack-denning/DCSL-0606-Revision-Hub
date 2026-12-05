@@ -1,5 +1,5 @@
-/* 0606 Logarithms learning booklet */
-/* ===== Booklet content: 0606 Topic 6 Logarithms learning booklet ===== */
+/* 0606 Logarithms booklet */
+/* ===== Booklet content: 0606 Topic 6 Logarithms booklet ===== */
 const R = String.raw;
 const TF = ['True', 'False'];
 const LOGX = { t: 'expr', vars: ['x', 'y'], dom: [0.4, 4] };
@@ -14,7 +14,7 @@ const powOf = (lhs, b, x) => ({ t: 'fill', pieces: [{ tex: `${lhs} = ${b}` }, { 
 const WORKSHEET = {
   id: '06', num: '6', pdf: 'pdfs/0606-06-logarithms.pdf',
   course: 'Additional Mathematics 0606',
-  topic: 'Logarithms: learning booklet',
+  topic: 'Logarithms',
   sections: [
     /* ---------------- 1 ---------------- */
     {
@@ -388,7 +388,7 @@ const WORKSHEET = {
       }],
       qs: [
         {
-          n: 19, stem: 'For each graph, state the equation of the asymptote and the exact coordinates of any intercepts with the axes. (Sketch each graph on paper too.)', calc: false,
+          n: 19, stem: 'For each graph, state the equation of the asymptote and the exact coordinates of any intercepts with the axes. Then plot each graph on the grid.', calc: false,
           hint: R`For the asymptote of $e^x$ graphs: $e^x\to 0$, so look at what is added on. For ln graphs: the asymptote is where the bracket equals 0. For intercepts: put $x=0$ to cross the $y$-axis, and $y=0$ to cross the $x$-axis.`,
           parts: [
             { l: 'a', q: R`$y=e^x-1$: asymptote`, t: 'line', a: 'y=-1', show: 'y=-1', hint: R`$e^x$ gets closer and closer to 0, so $e^x-1$ gets closer to …` },

@@ -1,9 +1,9 @@
-/* 0606 Functions learning booklet: generated from the booklet spec */
+/* 0606 Functions booklet: generated from the booklet spec */
 const WORKSHEET = {
  "id": "01",
  "pdf": "pdfs/0606-01-functions.pdf",
  "course": "Additional Mathematics 0606",
- "topic": "Functions: learning booklet",
+ "topic": "Functions",
  "num": "1",
  "sections": [
   {
@@ -805,7 +805,7 @@ const WORKSHEET = {
    "qs": [
     {
      "n": 12,
-     "stem": "For each graph, find the coordinates of the vertex and of the $y$-intercept. (Sketch each one on paper too.)",
+     "stem": "For each graph, find the coordinates of the vertex and of the $y$-intercept. Then plot each one on the grid.",
      "calc": false,
      "hint": "The vertex is where the inside of the modulus is 0. For the $y$-intercept, put $x=0$.",
      "parts": [

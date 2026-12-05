@@ -7,9 +7,10 @@
   const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify({ values: state.values, self: state.self, unlocked: state.unlocked, checked: state.checked })); } catch (e) {} };
 
   // page header
-  document.title = `${W.num} ${W.topic.replace(': learning booklet', '')} · 0606`;
+  const TOPIC = W.topic.replace(/:\s*learning booklet$/i, '');
+  document.title = `${W.num} ${TOPIC} · 0606`;
   const setText = (id, t) => { const n = document.getElementById(id); if (n) n.textContent = t; };
-  setText('tnum', W.num); setText('ttitle', W.topic);
+  setText('tnum', W.num); setText('ttitle', TOPIC);
   const pdfLink = document.getElementById('pdf'); if (pdfLink && W.pdf) pdfLink.href = W.pdf;
 
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -92,13 +93,11 @@
     const bar = el('div', 'actions');
     bar.innerHTML = `
       <button class="btn primary" data-act="check">Check answers</button>
-      <button class="btn" data-act="reveal">Show answers</button>
       <button class="btn ghost" data-act="clear">Clear tab</button>
       <div class="score" aria-live="polite"></div>`;
     bar.addEventListener('click', e => {
       const act = e.target.closest('button')?.dataset.act; if (!act) return;
       if (act === 'check') checkSection(sec.id, true);
-      if (act === 'reveal') toggleReveal(sec.id, e.target.closest('button'));
       if (act === 'clear') clearSection(sec.id, e.target.closest('button'));
     });
     panel.appendChild(bar);
@@ -118,12 +117,12 @@
     row.appendChild(el('div', 'pl', showLabel ? `(${p.l})` : ''));
     const pb = el('div', 'pbody');
     const head = el('div', 'phead');
-    const pq = el('div', 'pq', (p.t === 'graph' ? 'Graph:' : rich(p.q)) + (p.marks ? ` <span class="marks">[${p.marks}]</span>` : ''));
+    const pq = el('div', 'pq', (p.t === 'graph' ? (p.q ? rich(p.q) : `Plot ${esc(GRAPHS[p.g].fns[0].label || 'the graph')}`) + ' by tapping the grid to place its key points.' : rich(p.q)) + (p.marks ? ` <span class="marks">[${p.marks}]</span>` : ''));
     head.appendChild(pq);
     const ctrl = el('div', 'pctrl');
     head.appendChild(ctrl);
     pb.appendChild(head);
-    const pv = el('div', 'pv'); const fb = el('div', 'fb'); const ans = el('div', 'ans');
+    const pv = el('div', 'pv'); const fb = el('div', 'fb');
     const reg = registry[id] = { part: p, q, row, secId, pv, fb };
 
     if (['num', 'expr', 'list', 'ineq', 'ineqs', 'point', 'points', 'line'].includes(p.t)) {
@@ -193,18 +192,44 @@
       reg.model = model; reg.showBtn = show;
       if (state.self[id]) setTimeout(() => setStatus(id, { status: state.self[id] === 'y' ? 'correct' : 'wrong' }));
     } else if (p.t === 'graph') {
-      const g = el('div', 'graph');
-      pb.appendChild(g);
-      reg.graph = g;
+      // plot the key points on a grid; the real graph appears once they are all right
+      const G = GRAPHS[p.g], sn = Engine.plotSnap(G);
+      const box = el('div', 'graph');
+      const bar = el('div', 'plotbar', `<span class="snap">Points snap to every ${sn.x} across and every ${sn.y} up. Tap a point again to remove it.</span>`);
+      const undo = el('button', 'btn small', 'Undo'); undo.type = 'button';
+      const clr = el('button', 'btn small ghost', 'Clear'); clr.type = 'button';
+      const chk = el('button', 'btn small primary', 'Check'); chk.type = 'button';
+      bar.append(undo, clr, chk, el('span', 'icon', ''));
+      pb.appendChild(box); pb.appendChild(bar);
+      reg.graph = box; reg.G = G; reg.snap = sn; reg.marks = [];
+      if (!Array.isArray(state.values[id])) state.values[id] = [];
+      reg.draw = () => {
+        box.innerHTML = '';
+        box.appendChild(plot(G, id, { curve: state.status[id] === 'correct', snap: sn, user: state.values[id], marks: reg.marks }));
+      };
+      const changed = () => { reg.marks = []; save(); setStatus(id, null); reg.draw(); };
+      box.addEventListener('click', e => {
+        const svg = box.querySelector('svg'); if (!svg) return;
+        const gm = geom(G), rc = svg.getBoundingClientRect();
+        const X = (e.clientX - rc.left) / rc.width * gm.Wd, Y = (e.clientY - rc.top) / rc.height * gm.Ht;
+        if (X < gm.pl - 8 || X > gm.Wd - gm.pr + 8 || Y < gm.pt - 8 || Y > gm.Ht - gm.pbm + 8) return;
+        const snapTo = (v, st, lo, hi) => Math.min(hi, Math.max(lo, +(Math.round(v / st) * st).toFixed(4)));
+        const x = snapTo(gm.ix(X), sn.x, gm.x0, gm.x1), y = snapTo(gm.iy(Y), sn.y, gm.y0, gm.y1);
+        const P = state.values[id], j = P.findIndex(q => q[0] === x && q[1] === y);
+        if (j >= 0) P.splice(j, 1); else { const k = P.findIndex(q => q[0] === x); if (k >= 0) P.splice(k, 1); P.push([x, y]); }
+        changed();
+      });
+      undo.addEventListener('click', () => { state.values[id].pop(); changed(); });
+      clr.addEventListener('click', () => { state.values[id] = []; changed(); });
+      chk.addEventListener('click', () => { checkPart(id); updateScore(secId, false); saveProgress(); });
+      reg.draw();
     }
 
-    if (p.t === 'choice') ans.innerHTML = `<span class="ans-k">Answer</span> ${p.show ? K(p.show) : esc(p.opts[p.a])}`;
-    else if (p.show && p.t !== 'self') ans.innerHTML = `<span class="ans-k">Answer</span> ${K(p.show)}`;
-    pb.appendChild(pv); pb.appendChild(fb); pb.appendChild(ans);
+    pb.appendChild(pv); pb.appendChild(fb);
 
     // hint: only offered after the student has had a go and got it wrong
     const hintText = p.hint || q.hint;
-    if (hintText && p.t !== 'graph') {
+    if (hintText) {
       const hb = el('div', 'hintbar'); hb.hidden = true;
       const btn = el('button', 'hintbtn', '💡 Need a hint?'); btn.type = 'button';
       const box = el('div', 'hint', `<span class="hint-k">Hint</span> ${rich(hintText)}`); box.hidden = true;
@@ -218,14 +243,19 @@
   }
 
   /* ---------- preview, checking, scoring ---------- */
+  // The "Reads as" line under answer boxes. Set to true to bring it back.
+  const SHOW_READS_AS = false;
   function updatePreview(id, val) {
-    const r = registry[id]; const res = Engine.preview(val, r.part);
+    const r = registry[id];
+    if (!SHOW_READS_AS) { r.pv.innerHTML = ''; return; }
+    const res = Engine.preview(val, r.part);
     if (!res) { r.pv.innerHTML = ''; r.pv.className = 'pv'; return; }
     if (res.error) { r.pv.className = 'pv err'; r.pv.textContent = res.error; return; }
     r.pv.className = 'pv'; r.pv.innerHTML = `<span class="pv-k">Reads as</span> ${K(res.tex)}`;
   }
   function updateSlotPreview(id, si, val) {
     const r = registry[id]; const slot = r.part.slots[si];
+    if (!SHOW_READS_AS) { r.pv.innerHTML = ''; return; }
     // only show a preview where the box holds something more than a plain number
     if (!val || /^\s*-?\d+(\.\d+)?\s*$/.test(val)) { r.pv.innerHTML = ''; r.pv.className = 'pv'; return; }
     const res = Engine.previewSlot(val, slot);
@@ -239,7 +269,7 @@
   function setStatus(id, res) {
     const r = registry[id];
     r.row.classList.remove('s-correct', 's-partial', 's-wrong', 's-invalid', 's-empty');
-    const icon = r.row.querySelector('.inwrap .icon, .fill .icon, .choices .icon, .selfmark .icon');
+    const icon = r.row.querySelector('.inwrap .icon, .fill .icon, .choices .icon, .selfmark .icon, .plotbar .icon');
     if (r.slots) r.slots.forEach(s => s && s.classList.remove('ok', 'no', 'bad'));
     if (!res) { delete state.status[id]; if (icon) icon.textContent = ''; r.fb.innerHTML = ''; return; }
     state.status[id] = res.status;
@@ -249,11 +279,16 @@
     if ((res.status === 'wrong' || res.status === 'partial') && r.hintBar) { r.hintBar.hidden = false; state.unlocked[id] = 1; save(); }
     if (r.part.t === 'self') { r.fb.innerHTML = res.status === 'empty' ? `<span class="fb-k">${LABEL.empty}</span> ${rich(res.msg)}` : ''; return; }
     const txt = res.msg ? rich(res.msg) : (res.status === 'wrong' ? 'Have another go.' : '');
-    r.fb.innerHTML = (res.status === 'correct' || (res.status === 'empty' && !res.msg)) ? '' : `<span class="fb-k">${LABEL[res.status]}</span> ${txt}`;
+    r.fb.innerHTML = ((res.status === 'correct' && r.part.t !== 'graph') || (res.status === 'empty' && !res.msg)) ? '' : `<span class="fb-k">${LABEL[res.status]}</span> ${txt}`;
   }
   function checkPart(id) {
     const r = registry[id]; const p = r.part;
-    if (p.t === 'graph') return;
+    if (p.t === 'graph') {
+      const res = Engine.checkPlot(state.values[id], r.G);
+      r.marks = res.marks; setStatus(id, res); r.draw();
+      if (res.status === 'empty') delete state.checked[id]; else state.checked[id] = 1;
+      save(); return;
+    }
     if (p.t === 'self') { if (state.self[id]) setStatus(id, { status: state.self[id] === 'y' ? 'correct' : 'wrong' }); else setStatus(id, { status: 'empty', msg: 'Write your explanation, then compare it with the model answer.' }); return; }
     let v;
     if (p.t === 'choice') v = state.values[id];
@@ -265,12 +300,12 @@
     save();
   }
   function saveProgress() {
-    const ids = Object.keys(registry).filter(id => registry[id].part.t !== 'graph');
+    const ids = Object.keys(registry);
     const c = ids.filter(id => state.status[id] === 'correct').length;
     const tried = ids.filter(id => state.checked[id]).length;
     try { localStorage.setItem('0606-progress-' + W.id, JSON.stringify({ c, t: ids.length, tried, at: Date.now() })); } catch (e) {}
   }
-  function partsOf(secId) { return Object.keys(registry).filter(id => registry[id].secId === secId && registry[id].part.t !== 'graph'); }
+  function partsOf(secId) { return Object.keys(registry).filter(id => registry[id].secId === secId); }
   function checkSection(secId) {
     partsOf(secId).forEach(checkPart);
     updateScore(secId, true);
@@ -288,16 +323,6 @@
     bd.classList.toggle('full', c === ids.length);
     if (announce && c === ids.length) box.innerHTML += ' <span class="sc-all">— all correct!</span>';
   }
-  function toggleReveal(secId, btn) {
-    const panel = panels[secId]; const on = !panel.classList.contains('reveal');
-    panel.classList.toggle('reveal', on);
-    btn.textContent = on ? 'Hide answers' : 'Show answers';
-    Object.keys(registry).filter(id => registry[id].secId === secId).forEach(id => {
-      const r = registry[id];
-      if (r.graph && on && !r.graph.firstChild) r.graph.appendChild(plot(GRAPHS[r.part.g], id));
-      if (r.model) { r.model.hidden = !on; r.showBtn.textContent = on ? 'Hide model answer' : 'Compare with model answer'; }
-    });
-  }
   function clearSection(secId, btn) {
     if (!btn.classList.contains('confirm')) {
       btn.classList.add('confirm'); btn.textContent = 'Click again to clear';
@@ -310,6 +335,7 @@
       delete state.values[id]; delete state.self[id]; delete state.unlocked[id]; delete state.checked[id]; setStatus(id, null);
       if (r.input) { r.input.value = ''; updatePreview(id, ''); }
       if (r.slots) { r.slots.forEach(s => { if (s) s.value = ''; }); r.pv.innerHTML = ''; }
+      if (r.graph) { state.values[id] = []; r.marks = []; r.draw(); }
       if (r.hintBar) { r.hintBar.hidden = true; r.hintBox.hidden = true; r.hintBtn.textContent = '💡 Need a hint?'; }
       r.row.querySelectorAll('.choice.on').forEach(b => b.classList.remove('on'));
       const ta = r.row.querySelector('textarea'); if (ta) ta.value = '';
@@ -356,14 +382,26 @@
   helpBtn.addEventListener('click', () => { help.hidden = !help.hidden; helpBtn.setAttribute('aria-expanded', !help.hidden); });
 
   /* ---------- graph plotting ---------- */
-  function plot(g, uid) {
+  // o.curve === false hides the curve and its labels; o.snap draws a faint snap grid; o.user is the student's points
+  function geom(g) {
     const Wd = 420, Ht = 320, pl = 34, pr = 14, pt = 14, pbm = 26;
     const [x0, x1] = g.x, [y0, y1] = g.y;
     const sx = x => pl + (x - x0) / (x1 - x0) * (Wd - pl - pr);
     const sy = y => Ht - pbm - (y - y0) / (y1 - y0) * (Ht - pt - pbm);
+    const ix = X => x0 + (X - pl) / (Wd - pl - pr) * (x1 - x0);
+    const iy = Y => y0 + (Ht - pbm - Y) / (Ht - pt - pbm) * (y1 - y0);
+    return { Wd, Ht, pl, pr, pt, pbm, x0, x1, y0, y1, sx, sy, ix, iy };
+  }
+  function plot(g, uid, o = {}) {
+    const { Wd, Ht, pl, pr, pt, pbm, x0, x1, y0, y1, sx, sy } = geom(g);
+    const showCurve = o.curve !== false;
     const COL = ['#1f4e79', '#c0392b'];
     let s = `<svg viewBox="0 0 ${Wd} ${Ht}" class="plot" role="img" aria-label="Graph"><defs><clipPath id="c${uid}"><rect x="${pl}" y="${pt}" width="${Wd - pl - pr}" height="${Ht - pt - pbm}"/></clipPath></defs>`;
     const xs = g.step, ys = g.ystep || g.step;
+    if (o.snap) {
+      for (let x = Math.ceil(x0 / o.snap.x) * o.snap.x; x <= x1 + 1e-9; x += o.snap.x) s += `<line x1="${sx(x)}" y1="${pt}" x2="${sx(x)}" y2="${Ht - pbm}" class="gs"/>`;
+      for (let y = Math.ceil(y0 / o.snap.y) * o.snap.y; y <= y1 + 1e-9; y += o.snap.y) s += `<line x1="${pl}" y1="${sy(y)}" x2="${Wd - pr}" y2="${sy(y)}" class="gs"/>`;
+    }
     for (let x = Math.ceil(x0 / xs) * xs; x <= x1 + 1e-9; x += xs) s += `<line x1="${sx(x)}" y1="${pt}" x2="${sx(x)}" y2="${Ht - pbm}" class="gl"/>`;
     for (let y = Math.ceil(y0 / ys) * ys; y <= y1 + 1e-9; y += ys) s += `<line x1="${pl}" y1="${sy(y)}" x2="${Wd - pr}" y2="${sy(y)}" class="gl"/>`;
     const ax = Math.min(Math.max(0, y0), y1), ay = Math.min(Math.max(0, x0), x1);
@@ -372,12 +410,12 @@
     for (let y = Math.ceil(y0 / ys) * ys; y <= y1 + 1e-9; y += ys) if (Math.abs(y) > 1e-9) s += `<text x="${Math.max(sx(ay) - 5, pl - 4)}" y="${sy(y) + 4}" class="tk" text-anchor="end">${+y.toFixed(2)}</text>`;
     s += `<text x="${Wd - pr - 2}" y="${sy(ax) - 5}" class="axl" text-anchor="end">x</text><text x="${sx(ay) + 6}" y="${pt + 10}" class="axl">y</text>`;
     s += `<g clip-path="url(#c${uid})">`;
-    (g.lines || []).forEach(L => {
+    if (showCurve) (g.lines || []).forEach(L => {
       if (L.x !== undefined) s += `<line x1="${sx(L.x)}" y1="${pt}" x2="${sx(L.x)}" y2="${Ht - pbm}" class="asy"/>`;
       else s += `<line x1="${pl}" y1="${sy(L.y)}" x2="${Wd - pr}" y2="${sy(L.y)}" class="asy"/>`;
     });
     const legend = [];
-    g.fns.forEach(fn => {
+    if (showCurve) g.fns.forEach(fn => {
       const [a, b] = fn.dom || [x0, x1]; const N = 700; let d = '', pen = false;
       const lim = (y1 - y0) * 3;
       for (let k = 0; k <= N; k++) {
@@ -390,15 +428,16 @@
       legend.push([fn.label, color, fn.dash]);
     });
     s += `</g>`;
-    (g.pts || []).forEach(([x, y, lab]) => {
+    if (showCurve) (g.pts || []).forEach(([x, y, lab]) => {
       const X = sx(x), Y = sy(y);
       const right = X < Wd - 90;
       s += `<circle cx="${X}" cy="${Y}" r="3.6" class="pt"/><text x="${X + (right ? 7 : -7)}" y="${Y - 7}" class="ptl" text-anchor="${right ? 'start' : 'end'}">${esc(lab)}</text>`;
     });
+    (o.user || []).forEach(([x, y], i) => { s += `<circle cx="${sx(x)}" cy="${sy(y)}" r="6" class="up ${(o.marks || [])[i] || ''}"/>`; });
     s += `</svg>`;
-    const wrap = el('div', 'plotwrap', s);
+    const wrap = el('div', 'plotwrap' + (o.user ? ' board' : ''), s);
     const lg = el('div', 'legend', legend.map(([l, c, dash]) => `<span><i style="border-color:${c};${dash ? 'border-top-style:dashed' : ''}"></i>${esc(l)}</span>`).join('') + (g.lines ? '<span><i class="asyi"></i>asymptote</span>' : ''));
-    wrap.appendChild(lg);
+    if (legend.length) wrap.appendChild(lg);
     return wrap;
   }
 })();

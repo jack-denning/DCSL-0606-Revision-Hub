@@ -1,9 +1,9 @@
-/* 0606 Factors of polynomials learning booklet: generated from the booklet spec */
+/* 0606 Factors of polynomials booklet: generated from the booklet spec */
 const WORKSHEET = {
  "id": "03",
  "pdf": "pdfs/0606-03-factors-of-polynomials.pdf",
  "course": "Additional Mathematics 0606",
- "topic": "Factors of polynomials: learning booklet",
+ "topic": "Factors of polynomials",
  "num": "3",
  "sections": [
   {

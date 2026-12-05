@@ -1,9 +1,9 @@
-/* 0606 Simultaneous equations learning booklet: generated from the booklet spec */
+/* 0606 Simultaneous equations booklet: generated from the booklet spec */
 const WORKSHEET = {
  "id": "05",
  "pdf": "pdfs/0606-05-simultaneous-equations.pdf",
  "course": "Additional Mathematics 0606",
- "topic": "Simultaneous equations: learning booklet",
+ "topic": "Simultaneous equations",
  "num": "5",
  "sections": [
   {

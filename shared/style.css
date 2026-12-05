@@ -75,17 +75,13 @@ main{max-width:960px;margin:0 auto;padding:22px 20px 0}
 .pv:empty{display:none}
 .pv .katex{font-size:1.02em}
 .pv.err{color:var(--mid)}
-.pv-k,.fb-k,.ans-k{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-right:6px}
+.pv-k,.fb-k{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-right:6px}
 .pv-k{color:var(--faint)}
 .fb{font-size:.92rem;margin-top:4px;border-radius:7px}
 .fb:empty{display:none}
 .s-partial .fb{background:var(--mid-bg);color:#6e4700;padding:6px 10px}
 .s-wrong .fb{background:var(--bad-bg);color:#8c2a1f;padding:6px 10px}
 .s-invalid .fb,.s-empty .fb{background:var(--bg);color:var(--muted);padding:6px 10px}
-.ans{display:none;margin-top:6px;padding:6px 10px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-size:.95rem}
-.ans:empty{display:none!important}
-.reveal .ans{display:block}
-.ans-k{color:var(--accent)}
 .marks{color:var(--faint);font-size:.88rem;margin-left:6px;white-space:nowrap}
 .selfin{width:100%;margin-top:6px;border:1.5px solid #cfd4da;border-radius:8px;padding:8px 12px;font:inherit;resize:vertical}
 .selfin:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
@@ -178,8 +174,6 @@ footer{max-width:960px;margin:0 auto;padding:6px 20px 30px;color:var(--faint);fo
 .t-fill .phead{align-items:center}
 .t-fill .pq:empty{display:none}
 .t-fill .pctrl{flex:1 1 330px}
-.t-graph{display:none}
-.reveal .t-graph{display:grid}
 .t-graph .pq{color:var(--muted);font-size:.9rem}
 .hintbar{margin-top:6px}
 .hintbar[hidden]{display:none}
@@ -206,3 +200,14 @@ footer{max-width:960px;margin:0 auto;padding:6px 20px 30px;color:var(--faint);fo
 .pdfbtn{margin-left:auto;font-size:.86rem;font-weight:600;color:var(--accent);text-decoration:none;border:1.5px solid #cfd4da;border-radius:8px;padding:5px 12px;background:#fff}
 .pdfbtn:hover{border-color:var(--accent)}
 .missing{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px}
+
+/* plotting board for graph questions */
+.plot .gs{stroke:#f4f5f7;stroke-width:1}
+.board .plot{cursor:crosshair;touch-action:manipulation}
+.plot .up{fill:#2d6cdf;stroke:#fff;stroke-width:1.8}
+.plot .up.ok{fill:#2e8b57}
+.plot .up.no{fill:#d64541}
+.plotbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;max-width:460px}
+.plotbar .snap{flex:1 1 100%;font-size:.82rem;color:var(--muted)}
+.plotbar .icon{font-weight:700;margin-left:4px}
+.s-correct .fb{background:var(--ok-bg);color:var(--ok);padding:6px 10px}

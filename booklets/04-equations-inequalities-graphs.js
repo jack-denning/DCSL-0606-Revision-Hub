@@ -1,9 +1,9 @@
-/* 0606 Equations, inequalities and graphs learning booklet: generated from the booklet spec */
+/* 0606 Equations, inequalities and graphs booklet: generated from the booklet spec */
 const WORKSHEET = {
  "id": "04",
  "pdf": "pdfs/0606-04-equations-inequalities-graphs.pdf",
  "course": "Additional Mathematics 0606",
- "topic": "Equations, inequalities and graphs: learning booklet",
+ "topic": "Equations, inequalities and graphs",
  "num": "4",
  "sections": [
   {
@@ -357,7 +357,7 @@ const WORKSHEET = {
    "qs": [
     {
      "n": 4,
-     "stem": "For each curve, find where it meets the $x$-axis and the coordinates of the $y$-intercept. (Sketch each one on paper too.)",
+     "stem": "For each curve, find where it meets the $x$-axis and the coordinates of the $y$-intercept. Then plot each one on the grid.",
      "calc": false,
      "hint": "Each bracket equal to 0 gives a root. For the $y$-intercept, multiply the numbers you get when $x=0$, keeping track of signs.",
      "parts": [

@@ -1,9 +1,9 @@
-/* 0606 Quadratic functions learning booklet: generated from the booklet spec */
+/* 0606 Quadratic functions booklet: generated from the booklet spec */
 const WORKSHEET = {
  "id": "02",
  "pdf": "pdfs/0606-02-quadratic-functions.pdf",
  "course": "Additional Mathematics 0606",
- "topic": "Quadratic functions: learning booklet",
+ "topic": "Quadratic functions",
  "num": "2",
  "sections": [
   {
@@ -489,7 +489,7 @@ const WORKSHEET = {
    "qs": [
     {
      "n": 6,
-     "stem": "For each curve, find the roots and the coordinates of the vertex. (Sketch each one on paper too.)",
+     "stem": "For each curve, find the roots and the coordinates of the vertex. Then plot each one on the grid.",
      "calc": false,
      "hint": "Factorise to find the roots. The vertex is halfway between the roots: find its $x$-value, then substitute to find $y$.",
      "parts": [
