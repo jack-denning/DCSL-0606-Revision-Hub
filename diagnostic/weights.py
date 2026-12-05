@@ -11,7 +11,7 @@ HERE = pathlib.Path(__file__).parent
 ROOT = HERE.parent
 
 tags = json.loads((HERE / 'paper-tags.json').read_text())
-topics_src = (ROOT / 'topics.js').read_text()
+topics_src = (ROOT / 'topics.js').read_text().split('const FOUNDATIONS')[0]  # the 17 topics only
 topics = re.findall(r"id: '([^']+)',\s*num: '[^']+',\s*name: '([^']+)'", topics_src)
 
 marks = {tid: 0 for tid, _ in topics}

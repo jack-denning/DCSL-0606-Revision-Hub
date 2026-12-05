@@ -7,19 +7,19 @@ This folder holds the groundwork for the 0606 diagnostic test. It isn't linked f
 - `paper-tags.json`: every question part of the past papers, tagged to the hub's topic ids from `topics.js`. Each part is listed as `[question, part, marks, main topic, other topics it uses, what it tests]`.
 - `weights.py`: works out each topic's share of the marks. Run `python3 diagnostic/weights.py` after adding papers.
 - `topic-weights.json`: the output of `weights.py`.
-- `skill-map.json`: the skill map. Six IGCSE foundations plus 44 skills across the 17 hub topics, each listing the skills it **needs first**. Edit this file to change the map.
+- `skill-map.json`: the skill map. Seven IGCSE foundations plus 44 skills across the 17 hub topics, each listing the skills it **needs first**. Edit this file to change the map.
 - `skills.py`: checks the map has no loops, matches every past-paper part to one skill, and works out each skill's level and weight. Run `python3 diagnostic/skills.py` after editing the map or adding papers.
 - `skill-weights.json`: the output of `skills.py`, which the diagnostic will read.
 - `skill-map.html`: an interactive view of the map. Click a skill to see what it needs and what it unlocks.
 
 ## The skill map
 
-- **Foundations (F1–F6)** are IGCSE skills that 0606 assumes: algebraic manipulation, indices and surds, solving equations, coordinate basics, trig basics and mensuration. They have no hub booklet.
+- **Foundations (F1–F7)** are IGCSE skills that 0606 assumes: algebraic manipulation, indices and surds, linear equations and inequalities, quadratic equations, coordinate basics, trig basics and mensuration. Each has a short booklet in the hub's Foundations group.
 - **Levels** show how far a skill sits from the foundations. Level 1 needs only foundations, and level 5 (motion graphs and distance) sits at the end of the longest chain.
 - **Each skill has two weights**, both in marks per 80-mark paper:
   - *direct*: marks in parts that test that skill.
   - *supports*: marks in all the later skills that build on it.
-- Skills with the most marks building on them: F3 Solving equations (46), F2 Indices and surds (36), F1 Algebraic manipulation (28), 06a Laws of logarithms (28) and 14a1 Standard derivatives (22). Each is examined directly for well under 1 mark per paper, but a weakness in any of them drags down a large part of the paper.
+- Skills with the most marks building on them: F2 Indices and surds (36), F3 Linear equations (32), F4 Quadratic equations (30), F1 Algebraic manipulation (28), 06a Laws of logarithms (28) and 14a1 Standard derivatives (22). Each is examined directly for well under 1 mark per paper, but a weakness in any of them drags down a large part of the paper.
 
 ## How the diagnostic will use the map
 
@@ -27,6 +27,18 @@ This folder holds the groundwork for the 0606 diagnostic test. It isn't linked f
 - **A wrong answer triggers a check on what that skill needs first.** The diagnostic follows the map back with short questions until it reaches a skill the student can do. This separates "doesn't know how to find an inverse" from "can't rearrange formulae". Each prerequisite is checked at most once per sitting.
 - **A right answer counts as evidence for what it needs first.** If a student gets an advanced question right, its prerequisites are treated as secure without testing them. Strong students get a shorter test, and weaker students spend their time on the drill-down.
 - **Each skill ends up as Secure, Shaky or Not yet.** Shaky means the student got one of two questions right, or got a question right after using a hint.
+
+## Sizing the diagnostic (`simulate.py`)
+
+`simulate.py` simulates students on the skill map. A student can only usually do a skill if they can do what it needs first; a right answer comes 90% of the time on a known skill and 4% on an unknown one. It compares strategies by how often the report's Start here list matches the student's real priorities.
+
+| Strategy | Questions | Start here matches (strong / average / weak) | Top pick right |
+| --- | --- | --- | --- |
+| Every skill once | 51 | 53% / 73% / 84% | 79% / 91% / 94% |
+| Adaptive, chosen by importance × uncertainty, up to 25 | 20–24 | 50% / 78% / 88% | 69% / 94% / 95% |
+| Same, up to 35, stricter stopping | 29–32 | 64% / 77% / 87% | 80% / 92% / 91% |
+
+Plan: about 30 questions at most, chosen one at a time. The next question is the skill where the result is both most uncertain and most important (direct marks + half supported marks). Stop early once every skill is clearly secure or clearly not. Strong students finish in about 20 questions. The figures depend on the simulated students, so tune them with real results.
 
 ## How the report will balance everything
 
@@ -111,6 +123,5 @@ From the May/June 2026, October/November 2025 and February/March 2025 reports:
 
 ## Still to build
 
-- Decide where students practise foundation skills (F1–F6), since they have no hub booklet.
 - The diagnostic page with its five sections, new questions and prerequisite checks.
 - Priority, Recommended and Secure tags on the hub, using `topic-weights.json` and the diagnostic results.

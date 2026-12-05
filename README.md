@@ -14,12 +14,16 @@ Open `index.html` (the hub) to see every topic and your progress. Each booklet o
 | `shared/` | Answer checking (`engine.js`), page behaviour (`ui.js`), styles, KaTeX maths fonts |
 | `booklets/` | One file per booklet: questions, answers, hints, worked examples |
 | `pdfs/` | The printable learning booklets |
+| `tools/foundations/` | Builds the seven Foundations booklets (F1–F7), web and PDF, from `specs.py` |
+| `diagnostic/` | Past-paper analysis, the skill map and groundwork for the diagnostic test |
 
 ## Adding a booklet
 
 1. Upload its file to `booklets/` and its PDF to `pdfs/`.
 2. In `topics.js`, fill in `file` and `pdf` on that topic's line.
 3. Change `SITE_VERSION` in `topics.js` to today's date, so browsers fetch the new files.
+
+**Foundations booklets** (F1–F7) are listed in `FOUNDATIONS` in `topics.js` and shown as their own group on the hub. To change one, edit `tools/foundations/specs.py`, then run `python3 tools/foundations/build.py` and `node tools/foundations/test.js`.
 
 Don't reorder or remove questions in a booklet students are already using: saved answers are matched to questions by position.
 

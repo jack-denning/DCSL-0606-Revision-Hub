@@ -48,7 +48,7 @@
 <script>
 (function () {
   var id = new URLSearchParams(location.search).get('t');
-  var t = TOPICS.find(function (x) { return x.id === id && x.file; });
+  var t = TOPICS.concat(typeof FOUNDATIONS !== 'undefined' ? FOUNDATIONS : []).find(function (x) { return x.id === id && x.file; });
   if (!t) {
     document.getElementById('ttitle').textContent = 'Booklet not found';
     document.getElementById('pdf').hidden = true;

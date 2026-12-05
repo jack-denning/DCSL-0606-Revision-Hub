@@ -1,6 +1,6 @@
 /* The list of topics shown on the hub.
    To add a booklet: put its file in booklets/ and its PDF in pdfs/, then fill in "file" and "pdf" on its line below. */
-const SITE_VERSION = '2026-12-05f';
+const SITE_VERSION = '2026-12-05g';
 
 const AREAS = {
   alg:   { name: 'Algebra and functions',        color: '#1f5fa8', tint: '#dbe8f6' },
@@ -28,4 +28,18 @@ const TOPICS = [
   { id: '14b', num: '14b', name: 'Applications of differentiation',       area: 'calc',  file: 'booklets/14b-applications-differentiation.js', pdf: 'pdfs/0606-14b-applications-differentiation.pdf' },
   { id: '14c', num: '14c', name: 'Integration',                           area: 'calc',  file: 'booklets/14c-integration.js', pdf: 'pdfs/0606-14c-integration.pdf' },
   { id: '14d', num: '14d', name: 'Kinematics',                            area: 'calc',  file: 'booklets/14d-kinematics.js', pdf: 'pdfs/0606-14d-kinematics.pdf' }
+];
+
+/* Foundations: IGCSE skills the topics build on. Shown as their own group on the hub and not counted in overall progress.
+   Built by tools/foundations/build.py. */
+const FOUNDATION_AREA = { name: 'Foundations', color: '#4b5563', tint: '#e5e7eb' };
+
+const FOUNDATIONS = [
+  { id: 'F1', num: 'F1', name: 'Algebraic manipulation', file: 'booklets/F1-algebraic-manipulation.js', pdf: 'pdfs/0606-F1-algebraic-manipulation.pdf' },
+  { id: 'F2', num: 'F2', name: 'Indices and surds', file: 'booklets/F2-indices-and-surds.js', pdf: 'pdfs/0606-F2-indices-and-surds.pdf' },
+  { id: 'F3', num: 'F3', name: 'Linear equations and inequalities', file: 'booklets/F3-linear-equations-inequalities.js', pdf: 'pdfs/0606-F3-linear-equations-inequalities.pdf' },
+  { id: 'F4', num: 'F4', name: 'Quadratic equations', file: 'booklets/F4-quadratic-equations.js', pdf: 'pdfs/0606-F4-quadratic-equations.pdf' },
+  { id: 'F5', num: 'F5', name: 'Coordinate basics', file: 'booklets/F5-coordinate-basics.js', pdf: 'pdfs/0606-F5-coordinate-basics.pdf' },
+  { id: 'F6', num: 'F6', name: 'Trigonometry basics', file: 'booklets/F6-trigonometry-basics.js', pdf: 'pdfs/0606-F6-trigonometry-basics.pdf' },
+  { id: 'F7', num: 'F7', name: 'Mensuration', file: 'booklets/F7-mensuration.js', pdf: 'pdfs/0606-F7-mensuration.pdf' }
 ];

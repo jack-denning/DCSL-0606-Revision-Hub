@@ -57,6 +57,11 @@ a.row:focus-visible{outline:3px solid #9fc0e3;outline-offset:2px}
 .st{font-size:13px;font-weight:600;padding:4px 10px;border-radius:20px;white-space:nowrap}
 .pc{width:48px;text-align:right;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
 .soon{color:#8a939d}
+.sub{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.fgrid .in{min-height:56px;padding:10px 14px 10px 10px;gap:12px}
+.fgrid .nm b{font-size:15px}
+.fgrid .pc{width:40px;font-size:15px}
 .soon .num{opacity:.45}
 footer{padding-bottom:36px;font-size:13px;color:var(--faint);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 .reset{font:inherit;font-size:13px;color:var(--faint);background:none;border:1px solid transparent;border-radius:8px;padding:6px 10px;cursor:pointer}
@@ -103,6 +108,11 @@ footer{padding-bottom:36px;font-size:13px;color:var(--faint);display:flex;flex-w
     <div class="chips" id="chips" role="group" aria-label="Filter by area"></div>
     <div class="rows" id="rows"></div>
   </section>
+
+  <section style="display:flex;flex-direction:column;gap:12px" aria-labelledby="fh">
+    <div><h2 id="fh">Foundations</h2><p class="sub">The IGCSE skills that the topics build on. Short booklets to use when a topic feels hard because of the basics.</p></div>
+    <div class="fgrid" id="frows"></div>
+  </section>
 </main>
 
 <footer class="wrap">
@@ -118,6 +128,8 @@ footer{padding-bottom:36px;font-size:13px;color:var(--faint);display:flex;flex-w
   const ready = TOPICS.filter(t => t.file);
   const pct = t => { const p = read('0606-progress-' + t.id); return p && p.t ? Math.round(100 * p.c / p.t) : 0; };
   const P = {}; TOPICS.forEach(t => { P[t.id] = t.file ? pct(t) : 0; });
+  const FOUND = typeof FOUNDATIONS !== 'undefined' ? FOUNDATIONS : [];
+  FOUND.forEach(t => { P[t.id] = pct(t); });
   const started = id => { const r = read('0606-progress-' + id); return !!(r && (r.tried || r.c)); };
 
   // overall summary
@@ -138,7 +150,7 @@ footer{padding-bottom:36px;font-size:13px;color:var(--faint);display:flex;flex-w
 
   // continue card
   const last = read('0606-last');
-  const lastT = last && ready.find(t => t.id === last.t);
+  const lastT = last && ready.concat(FOUND).find(t => t.id === last.t);
   const go = document.getElementById('contGo');
   if (lastT) {
     document.getElementById('contK').textContent = 'Pick up where you left off';
@@ -182,6 +194,17 @@ footer{padding-bottom:36px;font-size:13px;color:var(--faint);display:flex;flex-w
     filter = b.dataset.k; drawChips(); drawRows();
   });
   drawChips(); drawRows();
+
+  // foundations
+  document.getElementById('frows').innerHTML = FOUND.map(t => {
+    const a = FOUNDATION_AREA, p = P[t.id];
+    const st = p === 100 ? ['Complete', '#1a7f37'] : (p === 0 && !started(t.id)) ? ['', ''] : ['In progress', '#8a5800'];
+    const edge = p > 0 && p < 100 ? `border-right:2px solid ${a.color}` : '';
+    return `<a class="row" href="booklet.html?t=${encodeURIComponent(t.id)}"><div class="fill" aria-hidden="true" style="width:${p}%;background:${a.tint};${edge}"></div>
+      <div class="in"><span class="num" style="background:${a.color}">${esc(t.num)}</span>
+      <span class="nm"><b>${esc(t.name)}</b>${st[0] ? `<small style="color:${st[1]}">${st[0]}</small>` : ''}</span>
+      <span class="rt"><span class="pc">${p}%</span></span></div></a>`;
+  }).join('');
 
   // reset (two clicks)
   const reset = document.getElementById('reset');

@@ -35,31 +35,41 @@
     "F3": {
       "level": 0,
       "direct": 0.0,
-      "supports": 46.41,
+      "supports": 31.77,
       "unlocks": [
         "01b",
-        "01d",
-        "02b",
         "02c",
         "03a",
-        "03b",
         "04a",
-        "04b",
         "04c",
         "05a",
         "07a",
-        "10c",
-        "11c",
         "12b",
         "12c",
-        "13b",
-        "14b2",
-        "14c2"
+        "13b"
       ],
-      "later": 22,
+      "later": 15,
       "examples": []
     },
     "F4": {
+      "level": 0,
+      "direct": 0.0,
+      "supports": 30.36,
+      "unlocks": [
+        "01d",
+        "02b",
+        "02c",
+        "03b",
+        "04b",
+        "05a",
+        "10c",
+        "11c",
+        "14b2"
+      ],
+      "later": 14,
+      "examples": []
+    },
+    "F5": {
       "level": 0,
       "direct": 0.0,
       "supports": 14.36,
@@ -72,7 +82,7 @@
       "later": 8,
       "examples": []
     },
-    "F5": {
+    "F6": {
       "level": 0,
       "direct": 0.0,
       "supports": 13.41,
@@ -86,7 +96,7 @@
       "later": 6,
       "examples": []
     },
-    "F6": {
+    "F7": {
       "level": 0,
       "direct": 0.0,
       "supports": 8.45,
