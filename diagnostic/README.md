@@ -6,7 +6,37 @@ This folder holds the groundwork for the 0606 diagnostic test. It isn't linked f
 
 - `paper-tags.json`: every question part of the past papers, tagged to the hub's topic ids from `topics.js`. Each part is listed as `[question, part, marks, main topic, other topics it uses, what it tests]`.
 - `weights.py`: works out each topic's share of the marks. Run `python3 diagnostic/weights.py` after adding papers.
-- `topic-weights.json`: the output of `weights.py`, which the site will read to rank priorities.
+- `topic-weights.json`: the output of `weights.py`.
+- `skill-map.json`: the skill map. Six IGCSE foundations plus 44 skills across the 17 hub topics, each listing the skills it **needs first**. Edit this file to change the map.
+- `skills.py`: checks the map has no loops, matches every past-paper part to one skill, and works out each skill's level and weight. Run `python3 diagnostic/skills.py` after editing the map or adding papers.
+- `skill-weights.json`: the output of `skills.py`, which the diagnostic will read.
+- `skill-map.html`: an interactive view of the map. Click a skill to see what it needs and what it unlocks.
+
+## The skill map
+
+- **Foundations (F1–F6)** are IGCSE skills that 0606 assumes: algebraic manipulation, indices and surds, solving equations, coordinate basics, trig basics and mensuration. They have no hub booklet.
+- **Levels** show how far a skill sits from the foundations. Level 1 needs only foundations, and level 5 (motion graphs and distance) sits at the end of the longest chain.
+- **Each skill has two weights**, both in marks per 80-mark paper:
+  - *direct*: marks in parts that test that skill.
+  - *supports*: marks in all the later skills that build on it.
+- Skills with the most marks building on them: F3 Solving equations (46), F2 Indices and surds (36), F1 Algebraic manipulation (28), 06a Laws of logarithms (28) and 14a1 Standard derivatives (22). Each is examined directly for well under 1 mark per paper, but a weakness in any of them drags down a large part of the paper.
+
+## How the diagnostic will use the map
+
+- **It starts with exam-style questions** on the main skills in each section.
+- **A wrong answer triggers a check on what that skill needs first.** The diagnostic follows the map back with short questions until it reaches a skill the student can do. This separates "doesn't know how to find an inverse" from "can't rearrange formulae". Each prerequisite is checked at most once per sitting.
+- **A right answer counts as evidence for what it needs first.** If a student gets an advanced question right, its prerequisites are treated as secure without testing them. Strong students get a shorter test, and weaker students spend their time on the drill-down.
+- **Each skill ends up as Secure, Shaky or Not yet.** Shaky means the student got one of two questions right, or got a question right after using a hint.
+
+## How the report will balance everything
+
+Each weak skill gets a score: how weak it is × (its direct marks + half its supported marks). Then:
+
+1. **Start here:** weak skills whose own prerequisites are all secure, ranked by score, showing the top 3. A weak foundation scores highly because so much builds on it, so it rises to the top by itself.
+2. **Then:** weak skills that are waiting on something in Start here. They're shown as a chain, e.g. F2 Indices → 06a Laws of logarithms → 06b Log equations, so the student can see why the order matters.
+3. **Secure:** what the student can already do.
+
+On the hub, topics containing a Start here skill get a **Priority** tag. Topics with skills in Then get **Recommended**, and topics where every skill is secure get **Secure**. The "half its supported marks" factor is a setting that can be tuned once real results come in.
 
 ## Papers tagged (22 papers, 1757 marks)
 
@@ -81,5 +111,6 @@ From the May/June 2026, October/November 2025 and February/March 2025 reports:
 
 ## Still to build
 
-- The diagnostic page with its five sections and new questions.
+- Decide where students practise foundation skills (F1–F6), since they have no hub booklet.
+- The diagnostic page with its five sections, new questions and prerequisite checks.
 - Priority, Recommended and Secure tags on the hub, using `topic-weights.json` and the diagnostic results.

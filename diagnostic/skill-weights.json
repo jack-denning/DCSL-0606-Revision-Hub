@@ -1,0 +1,729 @@
+{
+  "papers": 22,
+  "skills": {
+    "F1": {
+      "level": 0,
+      "direct": 0.0,
+      "supports": 28.23,
+      "unlocks": [
+        "01a",
+        "01c",
+        "02a",
+        "03a",
+        "10b",
+        "11c",
+        "14a2"
+      ],
+      "later": 16,
+      "examples": []
+    },
+    "F2": {
+      "level": 0,
+      "direct": 0.0,
+      "supports": 36.14,
+      "unlocks": [
+        "04b",
+        "06a",
+        "12a",
+        "12c",
+        "14a1",
+        "14c1"
+      ],
+      "later": 17,
+      "examples": []
+    },
+    "F3": {
+      "level": 0,
+      "direct": 0.0,
+      "supports": 46.41,
+      "unlocks": [
+        "01b",
+        "01d",
+        "02b",
+        "02c",
+        "03a",
+        "03b",
+        "04a",
+        "04b",
+        "04c",
+        "05a",
+        "07a",
+        "10c",
+        "11c",
+        "12b",
+        "12c",
+        "13b",
+        "14b2",
+        "14c2"
+      ],
+      "later": 22,
+      "examples": []
+    },
+    "F4": {
+      "level": 0,
+      "direct": 0.0,
+      "supports": 14.36,
+      "unlocks": [
+        "07a",
+        "07b",
+        "08a",
+        "13a"
+      ],
+      "later": 8,
+      "examples": []
+    },
+    "F5": {
+      "level": 0,
+      "direct": 0.0,
+      "supports": 13.41,
+      "unlocks": [
+        "09a",
+        "09b",
+        "10a",
+        "10b",
+        "13c"
+      ],
+      "later": 6,
+      "examples": []
+    },
+    "F6": {
+      "level": 0,
+      "direct": 0.0,
+      "supports": 8.45,
+      "unlocks": [
+        "09a",
+        "14b2",
+        "14b3"
+      ],
+      "later": 4,
+      "examples": []
+    },
+    "01a": {
+      "level": 1,
+      "direct": 0.45,
+      "supports": 7.77,
+      "unlocks": [
+        "01b",
+        "01c",
+        "01d"
+      ],
+      "later": 5,
+      "examples": [
+        "Range of a quadratic function",
+        "Range of a log function",
+        "Sketch a log function with exact intercepts",
+        "Why a graph is not a function"
+      ]
+    },
+    "01b": {
+      "level": 2,
+      "direct": 1.45,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Condition for a composite to exist",
+        "Solve a composite function equation",
+        "Explain why ff can be formed",
+        "Largest domain for a composite to exist"
+      ]
+    },
+    "01c": {
+      "level": 2,
+      "direct": 2.95,
+      "supports": 0.18,
+      "unlocks": [
+        "06c"
+      ],
+      "later": 1,
+      "examples": [
+        "Greatest domain bound for an inverse",
+        "Inverse of a quadratic function",
+        "Least domain bound for an inverse",
+        "Inverse of a log function"
+      ]
+    },
+    "01d": {
+      "level": 2,
+      "direct": 0.86,
+      "supports": 2.32,
+      "unlocks": [
+        "04a"
+      ],
+      "later": 1,
+      "examples": [
+        "Sketch two linear modulus graphs with intercepts",
+        "Sketch a composite with a modulus",
+        "Draw the modulus of a quadratic",
+        "Sketch the modulus of a quadratic with intercepts"
+      ]
+    },
+    "02a": {
+      "level": 1,
+      "direct": 1.27,
+      "supports": 3.73,
+      "unlocks": [
+        "08a"
+      ],
+      "later": 2,
+      "examples": [
+        "Complete the square",
+        "Stationary point by completing the square",
+        "Sketch a quadratic with intercepts",
+        "Stationary point from completed square"
+      ]
+    },
+    "02b": {
+      "level": 1,
+      "direct": 0.82,
+      "supports": 3.0,
+      "unlocks": [
+        "08b"
+      ],
+      "later": 1,
+      "examples": [
+        "Discriminant for equal roots",
+        "Discriminant: real distinct roots",
+        "Line meets a curve twice: discriminant, surd form",
+        "Discriminant: show no k gives equal roots"
+      ]
+    },
+    "02c": {
+      "level": 1,
+      "direct": 0.55,
+      "supports": 2.32,
+      "unlocks": [
+        "04a"
+      ],
+      "later": 1,
+      "examples": [
+        "Quadratic inequality after expanding",
+        "Quadratic inequality"
+      ]
+    },
+    "03a": {
+      "level": 1,
+      "direct": 1.27,
+      "supports": 1.73,
+      "unlocks": [
+        "03b"
+      ],
+      "later": 1,
+      "examples": [
+        "Factor theorem with a parameter",
+        "Unknown coefficients from p'(-1) and a factor",
+        "Factor and remainder theorems for two unknowns",
+        "Factor theorem"
+      ]
+    },
+    "03b": {
+      "level": 2,
+      "direct": 1.73,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Factorise a cubic",
+        "Show only one real root",
+        "Roots of a cubic by factor theorem and factorising",
+        "Factorise a cubic into linear factors"
+      ]
+    },
+    "04a": {
+      "level": 3,
+      "direct": 2.32,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Modulus inequality",
+        "Modulus inequality gives a line",
+        "Modulus of a quadratic equals a constant",
+        "Modulus inequality using a graph"
+      ]
+    },
+    "04b": {
+      "level": 1,
+      "direct": 0.55,
+      "supports": 4.23,
+      "unlocks": [
+        "06b"
+      ],
+      "later": 1,
+      "examples": [
+        "Hidden quadratic in x^(3/5)",
+        "Hidden quadratic in x^(1/6)",
+        "Hidden quadratic in x^(1/3)"
+      ]
+    },
+    "04c": {
+      "level": 1,
+      "direct": 1.32,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Sketch a cubic with intercepts",
+        "Values of k for three roots",
+        "Cubic equation from its graph",
+        "Cubic factors from its graph"
+      ]
+    },
+    "05a": {
+      "level": 1,
+      "direct": 0.82,
+      "supports": 10.32,
+      "unlocks": [
+        "08b",
+        "14c2"
+      ],
+      "later": 3,
+      "examples": [
+        "Intersection of a curve and a line",
+        "Simultaneous equations with a log equation",
+        "Simultaneous equations, one non-linear",
+        "Intersection of a line and a quadratic"
+      ]
+    },
+    "06a": {
+      "level": 1,
+      "direct": 0.55,
+      "supports": 28.14,
+      "unlocks": [
+        "06b",
+        "06c",
+        "07b",
+        "14a1"
+      ],
+      "later": 13,
+      "examples": [
+        "Where a log model exists",
+        "Values of x for which a log exists",
+        "Combine into a single log",
+        "Where a log model is valid"
+      ]
+    },
+    "06b": {
+      "level": 2,
+      "direct": 4.23,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Log equation with change of base",
+        "Exponential equation",
+        "Cubic in e^(2y): solve using the factors",
+        "Solve from the model"
+      ]
+    },
+    "06c": {
+      "level": 3,
+      "direct": 0.18,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Sketch a log graph with intercepts and asymptote"
+      ]
+    },
+    "07a": {
+      "level": 1,
+      "direct": 1.73,
+      "supports": 5.36,
+      "unlocks": [
+        "08b",
+        "14b1"
+      ],
+      "later": 2,
+      "examples": [
+        "Perpendicular bisector, intersection, triangle area",
+        "Gradients of three lines",
+        "Perpendicular bisector; triangle with the axes",
+        "Intersection points, then perpendicular bisector"
+      ]
+    },
+    "07b": {
+      "level": 2,
+      "direct": 1.77,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Linear law: e^y against x^2",
+        "Linear law: ln y against x^3",
+        "Linear law: find y in terms of x",
+        "Linear law: ln y against x gives y = Ab^x"
+      ]
+    },
+    "08a": {
+      "level": 2,
+      "direct": 0.73,
+      "supports": 3.0,
+      "unlocks": [
+        "08b"
+      ],
+      "later": 1,
+      "examples": [
+        "Circle from the ends of a diameter",
+        "Show a point lies on a circle",
+        "Other end of a diameter",
+        "Equation of a circle through the origin"
+      ]
+    },
+    "08b": {
+      "level": 3,
+      "direct": 3.0,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Tangent to a circle at a point",
+        "Show a line is tangent to a circle",
+        "Point of contact of a tangent",
+        "Show two circles don't meet"
+      ]
+    },
+    "09a": {
+      "level": 1,
+      "direct": 1.23,
+      "supports": 2.41,
+      "unlocks": [
+        "09b"
+      ],
+      "later": 1,
+      "examples": [
+        "Perimeter with an arc",
+        "Perimeter with arcs and straight edges",
+        "Arc length as a circumference",
+        "Perimeter with arcs"
+      ]
+    },
+    "09b": {
+      "level": 2,
+      "direct": 2.41,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Angle in radians from a right-angled triangle",
+        "Area between a triangle and a sector",
+        "Area between two sectors",
+        "Triangle area gives sin of the angle"
+      ]
+    },
+    "10a": {
+      "level": 1,
+      "direct": 1.41,
+      "supports": 4.45,
+      "unlocks": [
+        "10c"
+      ],
+      "later": 1,
+      "examples": [
+        "Constants of a cos graph from its sketch",
+        "Sketch y = a sin x + c",
+        "Period of a tan function",
+        "Sketch a tan graph with asymptotes"
+      ]
+    },
+    "10b": {
+      "level": 1,
+      "direct": 2.0,
+      "supports": 4.45,
+      "unlocks": [
+        "10c"
+      ],
+      "later": 1,
+      "examples": [
+        "cos from tan in a given quadrant",
+        "sin from tan",
+        "Exact value of sec + cot",
+        "Simplify using 1 + tan^2 = sec^2"
+      ]
+    },
+    "10c": {
+      "level": 2,
+      "direct": 4.45,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Hence solve, degrees",
+        "cot equation in radians",
+        "Trig equation by factorising, radians",
+        "Quadratic in sin with cosec, radians"
+      ]
+    },
+    "11a": {
+      "level": 1,
+      "direct": 1.73,
+      "supports": 5.68,
+      "unlocks": [
+        "11b"
+      ],
+      "later": 3,
+      "examples": [
+        "Count even 6-digit numbers",
+        "Arrangements with groups together",
+        "Count 4-digit numbers",
+        "Count even 4-digit numbers"
+      ]
+    },
+    "11b": {
+      "level": 2,
+      "direct": 1.0,
+      "supports": 4.68,
+      "unlocks": [
+        "11c",
+        "12a"
+      ],
+      "later": 2,
+      "examples": [
+        "Selections with no restriction",
+        "Selections with a group kept together",
+        "Selections with at least one of each",
+        "Selections with at least one"
+      ]
+    },
+    "11c": {
+      "level": 3,
+      "direct": 1.41,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Prove an nCr identity",
+        "Equation with nCr; find n",
+        "Equation with nPr; find n",
+        "nPr equation gives a quadratic"
+      ]
+    },
+    "12a": {
+      "level": 3,
+      "direct": 3.27,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Product with a binomial: find three constants",
+        "Binomial expansion after factorising a quadratic",
+        "Term independent of x",
+        "Product with a binomial: match three coefficients"
+      ]
+    },
+    "12b": {
+      "level": 1,
+      "direct": 2.05,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "AP terms in terms of d",
+        "AP from a sum of squares; sum of 200 terms",
+        "AP with log terms; least number of terms",
+        "AP term gives an exact x"
+      ]
+    },
+    "12c": {
+      "level": 1,
+      "direct": 3.64,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "GP and AP terms combined",
+        "Does a GP have a sum to infinity?",
+        "GP with algebraic terms: ratio and first term",
+        "Sum to infinity condition gives k"
+      ]
+    },
+    "13a": {
+      "level": 1,
+      "direct": 0.64,
+      "supports": 4.14,
+      "unlocks": [
+        "13b",
+        "13c"
+      ],
+      "later": 2,
+      "examples": [
+        "Vector arithmetic with column vectors",
+        "Vector of given magnitude and direction",
+        "Find a vector using directions",
+        "Point on a line at a given distance"
+      ]
+    },
+    "13b": {
+      "level": 2,
+      "direct": 2.23,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Equate the routes to find scalars",
+        "Equate i and j components to find scalars",
+        "Vector route through a triangle",
+        "Equate coefficients to find two scalars"
+      ]
+    },
+    "13c": {
+      "level": 2,
+      "direct": 1.91,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Vector route in terms of m",
+        "Vector route in terms of n",
+        "Velocity from speed and direction; position at t",
+        "Velocity from speed and angle"
+      ]
+    },
+    "14a1": {
+      "level": 2,
+      "direct": 0.41,
+      "supports": 21.55,
+      "unlocks": [
+        "14a2",
+        "14b1",
+        "14b2",
+        "14b3",
+        "14c1",
+        "14d1"
+      ],
+      "later": 9,
+      "examples": [
+        "Differentiate an exponential with a parameter",
+        "Chain rule with tan^3",
+        "Differentiate a root plus a cosine (chain rule)"
+      ]
+    },
+    "14a2": {
+      "level": 3,
+      "direct": 2.09,
+      "supports": 2.05,
+      "unlocks": [
+        "14c3"
+      ],
+      "later": 1,
+      "examples": [
+        "Product rule with an exponential",
+        "Quotient rule with a log",
+        "Quotient rule; show a given form",
+        "Quotient rule with a log, exact form"
+      ]
+    },
+    "14b1": {
+      "level": 3,
+      "direct": 2.36,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Tangent and normal; reflect a point",
+        "Normal at a point gives two constants",
+        "Normal meets the x-axis, exact form",
+        "Normal meets the curve again: solve a cubic"
+      ]
+    },
+    "14b2": {
+      "level": 3,
+      "direct": 2.32,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Stationary points of a cubic",
+        "Show where stationary points are",
+        "First derivative test for nature",
+        "Stationary points of a trig function"
+      ]
+    },
+    "14b3": {
+      "level": 3,
+      "direct": 2.5,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Approximate change",
+        "Connected rates of change",
+        "Approximate change from dy/dx",
+        "Small changes with a trig function"
+      ]
+    },
+    "14c1": {
+      "level": 3,
+      "direct": 0.45,
+      "supports": 11.82,
+      "unlocks": [
+        "14c2",
+        "14c3",
+        "14d1"
+      ],
+      "later": 4,
+      "examples": [
+        "Integrate using sec^2 = 1 + tan^2",
+        "Integrate an exponential",
+        "Integrate 1/(linear)",
+        "Integrate sec^2"
+      ]
+    },
+    "14c2": {
+      "level": 4,
+      "direct": 5.23,
+      "supports": 2.09,
+      "unlocks": [
+        "14d2"
+      ],
+      "later": 1,
+      "examples": [
+        "Exact area between a curve and a line",
+        "Area bounded by a curve, a tangent and the x-axis",
+        "Definite integral of sin",
+        "Points on a curve"
+      ]
+    },
+    "14c3": {
+      "level": 4,
+      "direct": 2.05,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Integration as reverse differentiation",
+        "Curve from its gradient; stationary point",
+        "Curve from a trig gradient through a point",
+        "Curve from f''(x); stationary point"
+      ]
+    },
+    "14d1": {
+      "level": 4,
+      "direct": 2.45,
+      "supports": 2.09,
+      "unlocks": [
+        "14d2"
+      ],
+      "later": 1,
+      "examples": [
+        "When a particle is at rest",
+        "Acceleration expression",
+        "Acceleration at a time",
+        "Velocity from acceleration"
+      ]
+    },
+    "14d2": {
+      "level": 5,
+      "direct": 2.09,
+      "supports": 0.0,
+      "unlocks": [],
+      "later": 0,
+      "examples": [
+        "Distance travelled including a turn",
+        "Sketch a piecewise velocity-time graph",
+        "Distance travelled with a piecewise displacement",
+        "Sketch a displacement-time cubic"
+      ]
+    }
+  }
+}
