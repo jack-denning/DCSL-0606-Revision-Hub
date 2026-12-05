@@ -11,7 +11,7 @@ const WORKSHEET = {
    "tab": "Completing the square",
    "num": "1",
    "title": "Completing the square",
-   "note": "<div class=\"kp\">Halve the coefficient of $x$, square the bracket, then subtract what the bracket adds:</div><div class=\"dm\">$x^2+bx+c=\\left(x+\\tfrac b2\\right)^2-\\left(\\tfrac b2\\right)^2+c$</div><div class=\"kp\">For $ax^2+bx+c$, take out the factor $a$ from the $x$ terms first.</div>",
+   "note": "<div class=\"kp\">Halve the coefficient of $x$, square the bracket, then subtract what the bracket adds:</div><div class=\"dm\">$\\displaystyle x^2+bx+c=\\left(x+\\tfrac b2\\right)^2-\\left(\\tfrac b2\\right)^2+c$</div><div class=\"kp\">For $ax^2+bx+c$, take out the factor $a$ from the $x$ terms first.</div>",
    "examples": [
     {
      "q": "Complete the square for (a) $x^2+6x+2$ (b) $2x^2-8x+5$ (c) $5+4x-x^2$.",
@@ -691,7 +691,7 @@ const WORKSHEET = {
    "tab": "Discriminant",
    "num": "5",
    "title": "The discriminant",
-   "note": "<div class=\"kp\">For $ax^2+bx+c=0$, the discriminant $b^2-4ac$ tells you how many roots there are:</div><div class=\"dm laws\">$b^2-4ac>0:\\ \\text{two distinct real roots}$ $b^2-4ac=0:\\ \\text{two equal roots}$ $b^2-4ac<0:\\ \\text{no real roots}$</div>",
+   "note": "<div class=\"kp\">For $ax^2+bx+c=0$, the discriminant $b^2-4ac$ tells you how many roots there are:</div><div class=\"dm laws\">$\\displaystyle b^2-4ac>0:\\ \\text{two distinct real roots}$ $\\displaystyle b^2-4ac=0:\\ \\text{two equal roots}$ $\\displaystyle b^2-4ac<0:\\ \\text{no real roots}$</div>",
    "examples": [
     {
      "q": "(a) Show that $2x^2-5x+4=0$ has no real roots. (b) Find $k$ if $x^2+kx+9=0$ has two equal roots.",
@@ -883,7 +883,7 @@ const WORKSHEET = {
    "tab": "Line and curve",
    "num": "6",
    "title": "Where a line meets a curve",
-   "note": "<div class=\"kp\">Substitute the line into the curve to get a quadratic equation. Its discriminant tells you how they meet:</div><div class=\"dm laws\">$>0:\\ \\text{two points}$ $=0:\\ \\text{the line is a tangent}$ $<0:\\ \\text{they do not meet}$</div>",
+   "note": "<div class=\"kp\">Substitute the line into the curve to get a quadratic equation. Its discriminant tells you how they meet:</div><div class=\"dm laws\">$\\displaystyle >0:\\ \\text{two points}$ $\\displaystyle =0:\\ \\text{the line is a tangent}$ $\\displaystyle <0:\\ \\text{they do not meet}$</div>",
    "examples": [
     {
      "q": "Find $k$ if the line $y=x+k$ is a tangent to the curve $y=x^2-3x+5$.",

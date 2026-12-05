@@ -24,7 +24,7 @@
 
   const PLACEHOLDER = {
     num: 'Your answer', expr: 'Your answer', list: 'Your answer(s), separated by commas',
-    ineq: 'e.g. x > 1', ineqs: 'e.g. -2 < x < 5, or x < -2 or x > 3', point: '( , )', points: '(x, y), (x, y)', line: 'e.g. y = 3 or x = −2'
+    ineq: 'e.g. x > 1', ineqs: 'e.g. -2 < x < 5, or x < -2 or x > 3', point: '( , )', points: '(x, y), (x, y)', line: 'e.g. y = 3 or x = −2', eqn: 'e.g. y = 2x + 3', vec: 'e.g. 3i − 4j'
   };
 
   const tabsEl = document.getElementById('tabs');
@@ -125,7 +125,7 @@
     const pv = el('div', 'pv'); const fb = el('div', 'fb');
     const reg = registry[id] = { part: p, q, row, secId, pv, fb };
 
-    if (['num', 'expr', 'list', 'ineq', 'ineqs', 'point', 'points', 'line'].includes(p.t)) {
+    if (['num', 'expr', 'list', 'ineq', 'ineqs', 'point', 'points', 'line', 'eqn', 'vec'].includes(p.t)) {
       const wrap = el('div', 'inwrap');
       const inp = el('input', 'in');
       inp.placeholder = (p.t === 'expr' && p.vars) ? `Your answer, in terms of ${p.vars.join(' and ')}` : PLACEHOLDER[p.t];
@@ -363,7 +363,13 @@
   });
 
   /* ---------- symbol keys ---------- */
-  const KEYS = [['x²', '^2'], ['xⁿ', '^'], ['√', '√('], ['eˣ', 'e^('], ['ln', 'ln('], ['lg', 'lg('], ['logₐ', 'log_'], ['( )', '()', 1], ['⩾', ' ⩾ '], ['±', '±']];
+  // a booklet can choose its own keys with keys: [...] in its WORKSHEET; each key is [label, text to insert, cursor steps back]
+  const KEYSETS = {
+    x2: ['x²', '^2'], pow: ['xⁿ', '^'], sqrt: ['√', '√('], exp: ['eˣ', 'e^('], ln: ['ln', 'ln('], lg: ['lg', 'lg('], logb: ['logₐ', 'log_'],
+    br: ['( )', '()', 1], ge: ['⩾', ' ⩾ '], pm: ['±', '±'], pi: ['π', 'π'], sin: ['sin', 'sin('], cos: ['cos', 'cos('], tan: ['tan', 'tan('],
+    deg: ['°', '°'], i: ['i', 'i'], j: ['j', 'j'], a: ['a', 'a'], b: ['b', 'b'], c: ['+ c', ' + c'], fact: ['n!', '!'], frac: ['a/b', '/']
+  };
+  const KEYS = (W.keys || ['x2', 'pow', 'sqrt', 'exp', 'ln', 'lg', 'logb', 'br', 'ge', 'pm']).map(k => KEYSETS[k]);
   const keysEl = document.getElementById('keys');
   KEYS.forEach(([label, ins, back]) => {
     const b = el('button', 'key', esc(label)); b.type = 'button'; b.tabIndex = -1;

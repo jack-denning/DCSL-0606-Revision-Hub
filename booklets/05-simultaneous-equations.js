@@ -163,7 +163,7 @@ const WORKSHEET = {
    "tab": "Lengths and midpoints",
    "num": "3",
    "title": "Where a line meets a curve",
-   "note": "<div class=\"kp\">Solving the equations simultaneously gives the points where the line meets the curve. For points $A(x_1,y_1)$ and $B(x_2,y_2)$:</div><div class=\"dm laws\">$\\text{midpoint}=\\left(\\frac{x_1+x_2}{2},\\ \\frac{y_1+y_2}{2}\\right)$ $AB=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$</div>",
+   "note": "<div class=\"kp\">Solving the equations simultaneously gives the points where the line meets the curve. For points $A(x_1,y_1)$ and $B(x_2,y_2)$:</div><div class=\"dm laws\">$\\displaystyle \\text{midpoint}=\\left(\\frac{x_1+x_2}{2},\\ \\frac{y_1+y_2}{2}\\right)$ $\\displaystyle AB=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$</div>",
    "examples": [
     {
      "q": "The line $y=2x-3$ meets the curve $y=x^2-4x+5$ at $A$ and $B$. Find the length of $AB$ and the midpoint of $AB$.",

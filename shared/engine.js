@@ -2,10 +2,14 @@
 const Engine = (() => {
   const FN = {
     sqrt: Math.sqrt, cbrt: Math.cbrt, ln: Math.log, log: Math.log10, lg: Math.log10,
-    exp: Math.exp, abs: Math.abs
+    exp: Math.exp, abs: Math.abs,
+    sin: Math.sin, cos: Math.cos, tan: Math.tan,
+    sec: v => 1 / Math.cos(v), cosec: v => 1 / Math.sin(v), csc: v => 1 / Math.sin(v), cot: v => 1 / Math.tan(v)
   };
-  const VARS = ['x', 'y', 'p', 'q'];
-  const WORDS = ['sqrt', 'cbrt', 'exp', 'abs', 'log', 'lg', 'ln', 'pi', 'e', 'x', 'y', 'p', 'q'];
+  const TRIG = ['sin', 'cos', 'tan', 'sec', 'cosec', 'csc', 'cot'];
+  const VARS = ['x', 'y', 'p', 'q', 't', 'i', 'j', 'a', 'b'];
+  // longest first, so "tan" is not read as t·a·n and "cosec" not as cos·e·c
+  const WORDS = ['sqrt', 'cbrt', 'exp', 'abs', 'log', 'lg', 'ln', 'pi', 'e', ...TRIG, ...VARS].sort((a, b) => b.length - a.length);
 
   class ReadError extends Error {}
   const err = m => new ReadError(m);
@@ -22,6 +26,7 @@ const Engine = (() => {
       .replace(/[⩽≤]/g, '<=').replace(/[⩾≥]/g, '>=').replace(/≠|=\/=|<>/g, '!=')
       .replace(/=</g, '<=').replace(/=>/g, '>=')
       .replace(/\+\/-|\+-/g, '±')
+      .replace(/°|\bdegrees?\b/g, '')
       .trim();
   }
 
@@ -61,6 +66,7 @@ const Engine = (() => {
         }
         i = j; continue;
       }
+      if (c === '!' && s[i + 1] !== '=') { t.push({ k: 'op', v: '!', sp }); i++; continue; }
       if ('+-*/^()|[]{}'.includes(c)) {
         let k = c; if ('[{'.includes(c)) k = '('; if (']}'.includes(c)) k = ')';
         t.push({ k: 'op', v: k, sp }); i++; continue;
@@ -108,7 +114,8 @@ const Engine = (() => {
       return power();
     }
     function power() {
-      const base = primary();
+      let base = primary();
+      while (isOp('!')) { next(); base = { t: 'fact', a: base }; }
       if (isOp('^')) {
         next();
         let ex = unary();
@@ -138,6 +145,11 @@ const Engine = (() => {
           const bt = next();
           const base = bt.k === 'num' ? { t: 'n', v: bt.v, s: bt.s } : bt.k === 'var' ? { t: 'v', v: bt.v } : { t: 'c', v: 'e' };
           return { t: 'lb', b: base, a: fnArg() };
+        }
+        // sin^2 x means (sin x)^2
+        if (TRIG.includes(k.v) && isOp('^')) {
+          next(); const ex = unary();
+          return { t: '^', a: { t: 'f', f: k.v, a: fnArg() }, b: ex };
         }
         return { t: 'f', f: k.v, a: fnArg() };
       }
@@ -178,6 +190,7 @@ const Engine = (() => {
       case '^': return pw(ev(n.a, env), ev(n.b, env));
       case 'neg': return -ev(n.a, env);
       case 'f': return FN[n.f](ev(n.a, env));
+      case 'fact': { const v = ev(n.a, env); if (!Number.isInteger(v) || v < 0 || v > 170) return NaN; let r = 1; for (let k = 2; k <= v; k++) r *= k; return r; }
       case 'lb': { const b = ev(n.b, env); if (!(b > 0) || b === 1) return NaN; return Math.log(ev(n.a, env)) / Math.log(b); }
     }
     return NaN;
@@ -217,8 +230,10 @@ const Engine = (() => {
         if (n.f === 'cbrt') return `\\sqrt[3]{${tex(n.a)}}`;
         if (n.f === 'abs') return `\\left|${tex(n.a)}\\right|`;
         if (n.f === 'exp') return `e^{${tex(n.a)}}`;
+        if (n.f === 'cosec' || n.f === 'csc') return `\\operatorname{cosec}${P(tex(n.a))}`;
         return `\\${n.f}${P(tex(n.a))}`;
       case 'lb': return `\\log_{${tex(n.b)}}${P(tex(n.a))}`;
+      case 'fact': return `${n.a.t === 'n' ? tex(n.a) : P(tex(n.a))}!`;
     }
     return '';
   }
@@ -388,7 +403,13 @@ const Engine = (() => {
   }
   const listVars = vs => vs.length === 1 ? vs[0] : vs.slice(0, -1).join(', ') + ' and ' + vs[vs.length - 1];
   function checkExpr(input, part) {
-    const s = afterEquals(normalise(input));
+    let s = afterEquals(normalise(input));
+    let missingC = false;
+    if (part.plusC) {
+      // the constant of integration: accept + c, + C, + k or + A at the end
+      const m = s.match(/^(.*?)\s*\+\s*[ckCKA]\s*$/);
+      if (m) s = m[1]; else missingC = true;
+    }
     const t = parse(s);
     const ans = parse(normalise(part.a));
     const vars = part.vars || ['x'];
@@ -397,7 +418,14 @@ const Engine = (() => {
     if (bad.length) return R('invalid', `Use only ${listVars(vars)} in your answer.`);
     if (!used.length && hasVar(ans)) return R('wrong', `Your answer should be in terms of ${listVars(vars)}.`);
     const dom = part.dom || [-3, 3];
-    const cmp = sameFn(t, ans, vars, dom);
+    let cmp = sameFn(t, ans, vars, dom);
+    if (part.plusC && !cmp.equal) {
+      // allow a different constant: compare after removing the value at a fixed point
+      const x0 = (dom[0] + dom[1]) / 2 + 0.123, env0 = {}; vars.forEach(v => env0[v] = x0);
+      const shift = ev(t, env0) - ev(ans, env0);
+      if (isFinite(shift)) { const c2 = sameFn({ t: '-', a: t, b: { t: 'n', v: shift } }, ans, vars, dom); if (c2.equal) cmp = c2; }
+    }
+    if (cmp.equal && missingC) return R('partial', 'Right integral. Don\'t forget the constant of integration, + c.');
     if (cmp.equal) {
       if (part.form && !(typeof part.form.re === 'string' ? new RegExp(part.form.re) : part.form.re).test(s.replace(/\s+/g, ''))) return R('partial', part.form.msg);
       return R('correct');
@@ -531,6 +559,89 @@ const Engine = (() => {
     return R('wrong');
   }
 
+  /* ---- equations in x and y: lines and circles ---- */
+  function readEqn(raw) {
+    const s = normalise(raw);
+    const bits = s.split('=');
+    if (bits.length !== 2 || !bits[0].trim() || !bits[1].trim()) throw err('Write an equation with one "=" sign, e.g. y = 2x + 3.');
+    const L = parse(bits[0]), Rt = parse(bits[1]);
+    const used = [...varsIn(L), ...varsIn(Rt)].filter(v => v !== 'x' && v !== 'y');
+    if (used.length) throw err('Use only x and y in the equation.');
+    return { t: 'eq', a: L, b: Rt };
+  }
+  const F = (e, x, y) => ev(e.a, { x, y }) - ev(e.b, { x, y });
+  // coefficients of A x^2 + B y^2 + C xy + D x + E y + G, found by sampling (exact for these shapes)
+  function coeffs(e) {
+    const f = (x, y) => F(e, x, y);
+    const G = f(0, 0), A = (f(1, 0) + f(-1, 0)) / 2 - G, D = (f(1, 0) - f(-1, 0)) / 2;
+    const B = (f(0, 1) + f(0, -1)) / 2 - G, E = (f(0, 1) - f(0, -1)) / 2;
+    const C = f(1, 1) - A - B - D - E - G;
+    // check the shape really is at most quadratic
+    const ok = [[2, 3], [-1.5, 0.7], [0.3, -2.2]].every(([x, y]) => Math.abs(f(x, y) - (A * x * x + B * y * y + C * x * y + D * x + E * y + G)) < 1e-7 * Math.max(1, Math.abs(f(x, y))));
+    return ok ? { A, B, C, D, E, G } : null;
+  }
+  function sameEqn(e1, e2) {
+    const c1 = coeffs(e1), c2 = coeffs(e2);
+    if (!c1 || !c2) return false;
+    const k1 = ['A', 'B', 'C', 'D', 'E', 'G'], big = k1.reduce((m, k) => Math.abs(c2[k]) > Math.abs(c2[m]) ? k : m, 'A');
+    if (Math.abs(c1[big]) < 1e-12) return false;
+    const r = c1[big] / c2[big];
+    return k1.every(k => Math.abs(c1[k] - r * c2[k]) <= 1e-7 * Math.max(1, Math.abs(c1[k])));
+  }
+  function checkEqn(input, part) {
+    const e = readEqn(input), a = readEqn(part.a);
+    if (sameEqn(e, a)) {
+      if (part.form && !(typeof part.form.re === 'string' ? new RegExp(part.form.re) : part.form.re).test(normalise(input).replace(/\s+/g, ''))) return R('partial', part.form.msg);
+      return R('correct');
+    }
+    for (const h of part.hints || []) if (sameEqn(e, readEqn(h.e))) return R('wrong', h.msg);
+    const c = coeffs(e), k = coeffs(a);
+    if (c && k) {
+      const lin = q => Math.abs(q.A) < 1e-9 && Math.abs(q.B) < 1e-9 && Math.abs(q.C) < 1e-9;
+      if (lin(k) && lin(c)) {
+        if (Math.abs(c.E) < 1e-12 && Math.abs(k.E) < 1e-12) return R('wrong');
+        const m1 = Math.abs(c.E) < 1e-12 ? Infinity : -c.D / c.E, m2 = Math.abs(k.E) < 1e-12 ? Infinity : -k.D / k.E;
+        if (same(m1, m2)) return R('wrong', 'Right gradient, but the line does not go through the right point.');
+        if (part.through) { const [px, py] = part.through.map(v => readConst(String(v)).v); if (Math.abs(F(e, px, py)) < 1e-7) return R('wrong', 'Your line goes through the right point, but the gradient is wrong.'); }
+        return R('wrong');
+      }
+      const circ = q => Math.abs(q.A) > 1e-9 && Math.abs(q.A - q.B) < 1e-9 && Math.abs(q.C) < 1e-9;
+      if (circ(k)) {
+        if (!circ(c)) return R('wrong', 'The equation of a circle has x² and y² with the same coefficient, and no xy term.');
+        const cen = q => [-q.D / (2 * q.A), -q.E / (2 * q.A)], rad = q => { const [a1, b1] = cen(q); return a1 * a1 + b1 * b1 - q.G / q.A; };
+        const [a1, b1] = cen(c), [a2, b2] = cen(k);
+        const cOk = same(a1, a2) && same(b1, b2), rOk = same(rad(c), rad(k));
+        if (cOk && !rOk) return R('partial', 'Right centre. Check the radius: the number on the right is r², not r.');
+        if (rOk && !cOk) return R('partial', same(a1, -a2) && same(b1, -b2) ? 'Right radius, but the centre has the wrong signs: (x − a)² means the centre has x-coordinate a.' : 'Right radius. Check the centre.');
+      }
+    }
+    return R('wrong');
+  }
+
+  /* ---- vectors: 3i − 4j or (3, −4) ---- */
+  function readVec(raw) {
+    const s = afterEquals(normalise(raw));
+    if (/[ij]/.test(s)) {
+      const t = parse(s);
+      const bad = [...varsIn(t)].filter(v => v !== 'i' && v !== 'j');
+      if (bad.length) throw err('Use only i and j, e.g. 3i − 4j.');
+      const at = (i, j) => ev(t, { i, j });
+      const c0 = at(0, 0), a = at(1, 0) - c0, b = at(0, 1) - c0;
+      if (Math.abs(c0) > 1e-9 || Math.abs(at(2, 3) - (2 * a + 3 * b)) > 1e-7) throw err('Write the vector like 3i − 4j.');
+      return [a, b];
+    }
+    const g = groups(s); if (g.length === 1 && s.trim().startsWith('(')) return splitTop(g[0]).map(x => readConst(x).v);
+    throw err('Write the vector like 3i − 4j, or as (3, −4).');
+  }
+  function checkVec(input, part) {
+    const [x, y] = readVec(input), [cx, cy] = readVec(part.a);
+    const good = (v, c) => { const m = numMatch(v, c); return m === 'exact' || (m === '3sf' && !part.exact); };
+    if (good(x, cx) && good(y, cy)) return R('correct');
+    if (good(x, -cx) && good(y, -cy) && (cx || cy)) return R('wrong', 'That is the vector the other way round. Check the direction: AB = b − a.');
+    if (good(x, cx) || good(y, cy)) return R('partial', good(x, cx) ? 'The i-component is right. Check the j-component.' : 'The j-component is right. Check the i-component.');
+    return R('wrong');
+  }
+
   /* ---- fill-in-the-boxes: values is an array, one per slot ---- */
   function checkSlot(val, slot) {
     if (val == null || String(val).trim() === '') return 'empty';
@@ -567,6 +678,8 @@ const Engine = (() => {
         case 'points': return checkPoints(input, part);
         case 'point': return checkPoint(input, part);
         case 'line': return checkLine(input, part);
+        case 'eqn': return checkEqn(input, part);
+        case 'vec': return checkVec(input, part);
         case 'choice': return R(+input === part.a ? 'correct' : 'wrong');
       }
     } catch (e) {
@@ -593,6 +706,8 @@ const Engine = (() => {
         case 'points': return { tex: readPoints(input).map(([x, y]) => `\\left(${tex(x.tree)},\\ ${tex(y.tree)}\\right)`).join(',\\ \\ ') };
         case 'point': { const [x, y] = readPoint(input); return { tex: `\\left(${tex(x.tree)},\\ ${tex(y.tree)}\\right)` }; }
         case 'line': { const r = readLine(input); return { tex: `${r.v} = ${Math.round(r.c * 1e6) / 1e6}` }; }
+        case 'eqn': { const e = readEqn(input); return { tex: `${tex(e.a)} = ${tex(e.b)}` }; }
+        case 'vec': { const [a, b] = readVec(input); return { tex: `\\begin{pmatrix}${+a.toFixed(6)}\\\\${+b.toFixed(6)}\\end{pmatrix}` }; }
       }
     } catch (e) {
       return { error: e instanceof ReadError ? e.message : "I can't read that yet." };
@@ -612,6 +727,7 @@ const Engine = (() => {
   // Grid the points snap to: every 0.5 across (0.25 if a key point needs it), and half a y grid step up.
   function plotSnap(g) {
     const keys = g.pts || [];
+    if (g.snap) return { x: g.snap[0], y: g.snap[1] };
     const on = (v, st) => Math.abs(v / st - Math.round(v / st)) < 1e-9;
     // a key point at a quarter (such as x = 7/4) needs the finer grid; irrational ones such as ln 5 don't count
     return { x: keys.some(k => on(k[0], 0.25) && !on(k[0], 0.5)) ? 0.25 : 0.5, y: (g.ystep || g.step || 1) / 2 };
@@ -629,7 +745,7 @@ const Engine = (() => {
       const [a, b] = fn.dom || g.x; return x >= a - 1e-9 && x <= b + 1e-9 && Math.abs(fn.f(x) - y) <= ty; });
     pts = pts || [];
     const onAxis = k => Math.abs(k[0]) < 1e-9 || Math.abs(k[1]) < 1e-9;
-    const where = 'where it meets the axes' + (keys.some(k => !onAxis(k)) ? ' and the vertex' : '');
+    const where = g.keys || ('where it meets the axes' + (keys.some(k => !onAxis(k)) ? ' and the vertex' : ''));
     if (!pts.length) return { status: 'empty', msg: `Tap the grid to plot the key points: ${where}.`, marks: [] };
     const marks = pts.map(([x, y]) => onCurve(x, y) ? 'ok' : 'no');
     const wrong = marks.filter(m => m === 'no').length;

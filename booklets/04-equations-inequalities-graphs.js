@@ -107,7 +107,7 @@ const WORKSHEET = {
    "tab": "Modulus inequalities",
    "num": "2",
    "title": "Modulus inequalities",
-   "note": "<div class=\"dm laws\">$|A|<c \\iff -c<A<c$ $|A|>c \\iff A<-c \\text{ or } A>c$</div><div class=\"kp\">For $|A|<|B|$, square both sides (both are positive): $A^2<B^2$. Then solve the resulting inequality.</div>",
+   "note": "<div class=\"dm laws\">$\\displaystyle |A|<c \\iff -c<A<c$ $\\displaystyle |A|>c \\iff A<-c \\text{ or } A>c$</div><div class=\"kp\">For $|A|<|B|$, square both sides (both are positive): $A^2<B^2$. Then solve the resulting inequality.</div>",
    "examples": [
     {
      "q": "Solve (a) $|x-2|<5$ (b) $|2x+1|\\geqslant3$ (c) $|x-1|>|x+3|$.",
