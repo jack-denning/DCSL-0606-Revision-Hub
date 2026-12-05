@@ -518,9 +518,9 @@ const WORKSHEET = {
   },
   {
    "id": "exam",
-   "tab": "Putting it together",
+   "tab": "Exam style",
    "num": "6",
-   "title": "Putting it all together",
+   "title": "Exam style",
    "note": "<div class=\"kp\">These questions are at the level of the exam-style questions in the Topic 3 revision booklet.</div>",
    "examples": [],
    "qs": [

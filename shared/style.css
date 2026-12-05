@@ -211,3 +211,12 @@ footer{max-width:960px;margin:0 auto;padding:6px 20px 30px;color:var(--faint);fo
 .plotbar .snap{flex:1 1 100%;font-size:.82rem;color:var(--muted)}
 .plotbar .icon{font-weight:700;margin-left:4px}
 .s-correct .fb{background:var(--ok-bg);color:var(--ok);padding:6px 10px}
+a.course{text-decoration:none}
+a.course:hover{text-decoration:underline}
+/* a pair of simultaneous equations, one per line */
+.eqs{display:block;margin:6px 0 4px 1.4em;line-height:1.5}
+.eqs>span{display:block;padding:2px 0}
+.pq .eqs:first-child{margin-left:0;margin-top:0}
+/* never let an inline equation break across lines */
+.katex{white-space:nowrap}
+.lawrow{display:inline-block;margin-right:1.4em}

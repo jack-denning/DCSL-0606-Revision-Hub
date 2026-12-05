@@ -14,7 +14,7 @@ const WORKSHEET = {
    "note": "<div class=\"kp\">Make the coefficients of one letter match, then add or subtract to eliminate it (elimination). Or make one letter the subject and substitute it into the other equation (substitution).</div>",
    "examples": [
     {
-     "q": "Solve $2x+y=11$ and $x-y=1$.",
+     "q": "Solve the simultaneous equations <span class=\"eqs\"><span>$2x+y=11$</span><span>$x-y=1$</span></span>",
      "rows": [
       [
        "3x=12 \\;\\Rightarrow\\; x=4",
@@ -36,7 +36,7 @@ const WORKSHEET = {
      "parts": [
       {
        "l": "a",
-       "q": "$x+y=10$, $\\ x-y=4$",
+       "q": "<span class=\"eqs\"><span>$x+y=10$</span><span>$x-y=4$</span></span>",
        "t": "points",
        "a": [
         "(7,3)"
@@ -45,7 +45,7 @@ const WORKSHEET = {
       },
       {
        "l": "b",
-       "q": "$2x+3y=12$, $\\ x-y=1$",
+       "q": "<span class=\"eqs\"><span>$2x+3y=12$</span><span>$x-y=1$</span></span>",
        "t": "points",
        "a": [
         "(3,2)"
@@ -55,7 +55,7 @@ const WORKSHEET = {
       },
       {
        "l": "c",
-       "q": "$3x-2y=7$, $\\ 5x+4y=8$",
+       "q": "<span class=\"eqs\"><span>$3x-2y=7$</span><span>$5x+4y=8$</span></span>",
        "t": "points",
        "a": [
         "(2,-1/2)"
@@ -75,7 +75,7 @@ const WORKSHEET = {
    "note": "<div class=\"kp\"><b>1</b> Make $x$ or $y$ the subject of the <b>linear</b> equation. <b>2</b> Substitute into the other equation and solve the quadratic. <b>3</b> Find each matching value from the linear equation. <b>4</b> Give the answers in pairs.</div>",
    "examples": [
     {
-     "q": "Solve $y=x+1$ and $x^2+y^2=25$.",
+     "q": "Solve the simultaneous equations <span class=\"eqs\"><span>$y=x+1$</span><span>$x^2+y^2=25$</span></span>",
      "rows": [
       [
        "x^2+(x+1)^2=25 \\;\\Rightarrow\\; 2x^2+2x-24=0",
@@ -101,7 +101,7 @@ const WORKSHEET = {
      "parts": [
       {
        "l": "a",
-       "q": "$y=2x$, $\\ x^2+y^2=20$",
+       "q": "<span class=\"eqs\"><span>$y=2x$</span><span>$x^2+y^2=20$</span></span>",
        "t": "points",
        "a": [
         "(2,4)",
@@ -112,7 +112,7 @@ const WORKSHEET = {
       },
       {
        "l": "b",
-       "q": "$y=x-1$, $\\ y=x^2-3x+2$",
+       "q": "<span class=\"eqs\"><span>$y=x-1$</span><span>$y=x^2-3x+2$</span></span>",
        "t": "points",
        "a": [
         "(1,0)",
@@ -123,7 +123,7 @@ const WORKSHEET = {
       },
       {
        "l": "c",
-       "q": "$x+y=5$, $\\ xy=6$",
+       "q": "<span class=\"eqs\"><span>$x+y=5$</span><span>$xy=6$</span></span>",
        "t": "points",
        "a": [
         "(2,3)",
@@ -134,7 +134,7 @@ const WORKSHEET = {
       },
       {
        "l": "d",
-       "q": "$y=3-x$, $\\ x^2+xy+y^2=7$",
+       "q": "<span class=\"eqs\"><span>$y=3-x$</span><span>$x^2+xy+y^2=7$</span></span>",
        "t": "points",
        "a": [
         "(1,2)",
@@ -145,7 +145,7 @@ const WORKSHEET = {
       },
       {
        "l": "e",
-       "q": "$2x+y=7$, $\\ x^2+y^2=10$",
+       "q": "<span class=\"eqs\"><span>$2x+y=7$</span><span>$x^2+y^2=10$</span></span>",
        "t": "points",
        "a": [
         "(3,1)",
@@ -261,9 +261,9 @@ const WORKSHEET = {
   },
   {
    "id": "exam",
-   "tab": "Putting it together",
+   "tab": "Exam style",
    "num": "4",
-   "title": "Putting it all together",
+   "title": "Exam style",
    "note": "<div class=\"kp\">These questions are at the level of the exam-style questions in the Topic 5 revision booklet.</div>",
    "examples": [],
    "qs": [
@@ -275,7 +275,7 @@ const WORKSHEET = {
      "parts": [
       {
        "l": "",
-       "q": "Solve the simultaneous equations $x-y=2$ and $x^2+y^2-xy=7$. Type each solution as a point (x, y), separated by commas, e.g. (3, 4), (−4, −3).",
+       "q": "Solve the simultaneous equations <span class=\"eqs\"><span>$x-y=2$</span><span>$x^2+y^2-xy=7$</span></span>Type each solution as a point (x, y), separated by commas, e.g. (3, 4), (−4, −3).",
        "t": "points",
        "a": [
         "(3,1)",
@@ -323,7 +323,7 @@ const WORKSHEET = {
      "parts": [
       {
        "l": "",
-       "q": "Solve the simultaneous equations $y=3x-5$ and $x^2-xy+y^2=7$. Type each solution as a point (x, y), separated by commas, e.g. (3, 4), (−4, −3).",
+       "q": "Solve the simultaneous equations <span class=\"eqs\"><span>$y=3x-5$</span><span>$x^2-xy+y^2=7$</span></span>Type each solution as a point (x, y), separated by commas, e.g. (3, 4), (−4, −3).",
        "t": "points",
        "a": [
         "(1,-2)",

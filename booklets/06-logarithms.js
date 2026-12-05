@@ -19,7 +19,7 @@ const WORKSHEET = {
     /* ---------------- 1 ---------------- */
     {
       id: 'warmup', tab: 'Warm-up', num: '1', title: 'Warm-up: indices',
-      note: R`$a^0=1,\quad a^{-n}=\dfrac{1}{a^n},\quad a^{\frac1n}=\sqrt[n]{a},\quad a^m\times a^n=a^{m+n},\quad (a^m)^n=a^{mn}$`,
+      note: R`<span class="lawrow">$a^0=1$</span> <span class="lawrow">$a^{-n}=\dfrac{1}{a^n}$</span> <span class="lawrow">$a^{\frac1n}=\sqrt[n]{a}$</span> <span class="lawrow">$a^m\times a^n=a^{m+n}$</span> <span class="lawrow">$(a^m)^n=a^{mn}$</span>`,
       qs: [
         {
           n: 1, stem: 'Write each number as a power of 2.', calc: false,
@@ -463,7 +463,7 @@ const WORKSHEET = {
 
     /* ---------------- 11 ---------------- */
     {
-      id: 'exam', tab: 'Putting it together', num: '11', title: 'Putting it all together',
+      id: 'exam', tab: 'Exam style', num: '11', title: 'Exam style',
       note: R`These are at the level of the exam-style questions in the Topic 6 revision booklet.`,
       qs: [
         {
@@ -475,7 +475,7 @@ const WORKSHEET = {
           parts: [{ l: '', q: R`Solve $3^{2x+1}=4^{x+2}$, giving your answer to 3 significant figures.`, marks: 4, t: 'num', a: '(2lg(4)-lg(3))/(2lg(3)-lg(4))', show: 'x=2.06' }]
         },
         {
-          n: 25, calc: false, stem: R`Solve the simultaneous equations $\lg x+\lg y=2$ and $x-y=15$.`,
+          n: 25, calc: false, stem: R`Solve the simultaneous equations<span class="eqs"><span>$\lg x+\lg y=2$</span><span>$x-y=15$</span></span>`,
           hint: R`The first equation gives $xy=100$. Substitute $x=y+15$ and solve the quadratic. Remember $x$ and $y$ must be positive.`,
           parts: [
             { l: '', q: R`$x=$`, marks: 5, t: 'num', a: '20', show: 'x=20', wrong: [{ v: '-5', msg: R`$x=-5$ must be rejected: you can't take $\lg$ of a negative number.` }] },
