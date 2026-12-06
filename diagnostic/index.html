@@ -60,6 +60,43 @@ a.skill:hover{border-color:#9fb3c8}
 .skill .nm small{display:block;font-size:12.5px;color:var(--muted)}
 .chain{font-size:13px;color:var(--muted)}
 .empty{color:var(--muted);font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.col{border:1px solid var(--line);border-radius:12px;background:#fbfbfc;overflow:hidden}
+.col h3{margin:0;padding:12px 14px;font-size:16px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line);background:#fff}
+.col h3 .light{width:14px;height:14px;border-radius:50%;flex:0 0 auto}
+.col h3 .count{margin-left:auto;font-size:13px;font-weight:600;color:var(--muted)}
+.col .lead{margin:0;padding:8px 14px 0;font-size:13px;color:var(--muted)}
+.col .items{padding:10px;gap:6px}
+.col .skill{padding:7px 10px;gap:9px;border-radius:9px}
+.col .skill .id{min-width:38px;height:24px;font-size:12px;border-radius:6px}
+.col .skill .nm{font-size:14.5px;line-height:1.3}
+.col .skill .nm small{font-size:12px}
+.col.strong .skill{padding:5px 10px;border-color:#e6e9ed}
+.col.strong .skill .nm{font-size:14px}
+.col .empty{padding:4px 4px 6px}
+.col details{border:1px solid #e6e9ed;border-radius:9px;background:#fff}
+.col summary{display:flex;align-items:center;gap:9px;padding:7px 10px;cursor:pointer;list-style:none;font-size:14px}
+.col summary::-webkit-details-marker{display:none}
+.col summary::after{content:"";margin-left:4px;width:7px;height:7px;border-right:2px solid #8a939d;border-bottom:2px solid #8a939d;transform:rotate(45deg);transition:transform .15s;flex:0 0 auto}
+.col details[open] summary::after{transform:rotate(-135deg)}
+.col summary .id{flex:0 0 auto;min-width:30px;height:24px;padding:0 6px;border-radius:6px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px}
+.col summary .t{flex:1 1 auto}
+.col summary .n{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.col details .items{padding:0 8px 8px}
+.col details .skill{border:0;padding:3px 4px;background:none}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.col.strong{order:3}}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.key{min-width:40px;height:34px;padding:0 9px;border:1px solid var(--line);border-radius:7px;background:#fff;cursor:pointer;font:inherit;font-size:15px;color:var(--ink)}
+.key:hover{border-color:var(--accent);color:var(--accent)}
+.helpbtn{border:0;background:none;color:var(--accent);cursor:pointer;font:inherit;font-size:13.5px;font-weight:600;padding:4px 2px;margin-left:auto}
+.help{font-size:13.5px;color:var(--muted);margin-top:8px;background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.help table{border-collapse:collapse}
+.help td{padding:2px 14px 2px 0;vertical-align:top}
+.help td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+.help code{background:#eef0f3;padding:1px 6px;border-radius:4px;color:var(--ink)}
+.pv{margin-top:8px;min-height:0}
+.pv:empty{display:none}
+.pv .katex{display:inline-block;font-size:1.18em;background:#f3f6fa;border:1px solid #e3e8ef;border-radius:6px;padding:5px 10px;line-height:1.2}
 .preview{flex:0 0 340px;position:sticky;top:16px;background:#fffdf5;border:1.5px dashed #d9c27a;border-radius:14px;padding:16px 18px;font-size:13.5px;max-height:calc(100vh - 32px);overflow:auto}
 .preview h3{margin:0 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.03em;color:#7a6420}
 .preview .ans{background:#fff;border:1px solid #eadfb8;border-radius:8px;padding:6px 10px;margin:6px 0 10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-word}
@@ -148,6 +185,50 @@ a.skill:hover{border-color:#9fb3c8}
     ? '<svg width="20" height="22" viewBox="0 0 20 22" aria-label="Calculator allowed" role="img"><rect x="2" y="1" width="16" height="20" rx="2" fill="none" stroke="#1d2733" stroke-width="1.6"/><rect x="5" y="4" width="10" height="4" fill="#1d2733"/><g fill="#1d2733"><rect x="5" y="11" width="2.4" height="2.4"/><rect x="8.8" y="11" width="2.4" height="2.4"/><rect x="12.6" y="11" width="2.4" height="2.4"/><rect x="5" y="15" width="2.4" height="2.4"/><rect x="8.8" y="15" width="2.4" height="2.4"/><rect x="12.6" y="15" width="2.4" height="2.4"/></g></svg>'
     : '<svg width="22" height="22" viewBox="0 0 22 22" aria-label="No calculator" role="img"><rect x="3" y="1" width="16" height="20" rx="2" fill="none" stroke="#1d2733" stroke-width="1.6"/><rect x="6" y="4" width="10" height="4" fill="#1d2733"/><g fill="#1d2733"><rect x="6" y="11" width="2.4" height="2.4"/><rect x="9.8" y="11" width="2.4" height="2.4"/><rect x="13.6" y="11" width="2.4" height="2.4"/><rect x="6" y="15" width="2.4" height="2.4"/><rect x="9.8" y="15" width="2.4" height="2.4"/><rect x="13.6" y="15" width="2.4" height="2.4"/></g><line x1="1" y1="21" x2="21" y2="1" stroke="#b42318" stroke-width="1.8"/></svg>';
 
+  // ---------- answer box: the same tidying, symbol keys and maths preview as the booklets (shared/ui.js)
+  const SUPD = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+  const PLAIN = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
+  function tidyEnd(pre) {
+    let m;
+    if ((m = pre.match(/\^(\d)$/))) return pre.slice(0, -2) + SUPD[m[1]];
+    if (/\^-$/.test(pre)) return pre.slice(0, -2) + '⁻';
+    if ((m = pre.match(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻](\d)$/))) return pre.slice(0, -1) + SUPD[m[1]];
+    if ((m = pre.match(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)([a-zA-Z(.\/])$/))) return pre.slice(0, -(m[1].length + 1)) + '^' + [...m[1]].map(c => PLAIN[c]).join('') + m[2];
+    if (/sqrt$/i.test(pre)) return pre.slice(0, -4) + '√';
+    if (/(^|[^a-z])pi$/i.test(pre)) return pre.slice(0, -2) + 'π';
+    if (/>=$/.test(pre)) return pre.slice(0, -2) + '⩾';
+    if (/<=$/.test(pre)) return pre.slice(0, -2) + '⩽';
+    if (/!=$/.test(pre)) return pre.slice(0, -2) + '≠';
+    if (/\+-$/.test(pre)) return pre.slice(0, -2) + '±';
+    if (/\*$/.test(pre) && !/\*\*$/.test(pre)) return pre.slice(0, -1) + '×';
+    return null;
+  }
+  function tidy(inp, e) {
+    if (!e || e.inputType !== 'insertText' || inp.selectionStart !== inp.selectionEnd) return;
+    const c = inp.selectionStart, pre = inp.value.slice(0, c), post = inp.value.slice(c);
+    const t = tidyEnd(pre);
+    if (t === null || t === pre) return;
+    inp.value = t + post; inp.setSelectionRange(t.length, t.length);
+  }
+  const NEEDS_MATHS = /[\/^√]|sqrt|log_|[⁰¹²³⁴⁵⁶⁷⁸⁹]{2}/i;
+  const KEYSETS = {
+    x2: ['x²', '²'], pow: ['xⁿ', '^'], sqrt: ['√', '√()', 1], exp: ['eˣ', 'e^('], ln: ['ln', 'ln('], lg: ['lg', 'lg('], logb: ['logₐ', 'log_'],
+    br: ['( )', '()', 1], le: ['⩽', '⩽'], ge: ['⩾', '⩾'], pm: ['±', '±'], pi: ['π', 'π'], sin: ['sin', 'sin('], cos: ['cos', 'cos('], tan: ['tan', 'tan('],
+    deg: ['°', '°'], i: ['i', 'i'], j: ['j', 'j'], c: ['+ c', ' + c'], fact: ['n!', '!'], frac: ['a/b', '/']
+  };
+  const DEFAULT_KEYS = ['x2', 'pow', 'sqrt', 'exp', 'ln', 'lg', 'logb', 'br', 'le', 'ge', 'pm'];
+  const HELP = `<table>
+    <tr><td>Fractions</td><td><code>1/8</code> · <code>(x+2)/5</code></td></tr>
+    <tr><td>Powers</td><td><code>x^2</code> · <code>e^(2x+1)</code> · <code>2^-3</code></td></tr>
+    <tr><td>Roots</td><td><code>sqrt(30)</code> or <code>√30</code> · <code>2±√3</code></td></tr>
+    <tr><td>Logs</td><td><code>ln5</code> · <code>lg(40)</code> · <code>log_2(7)</code> for log<sub>2</sub>7</td></tr>
+    <tr><td>Several answers</td><td>separate with commas: <code>x = 2, -4</code></td></tr>
+    <tr><td>Coordinates</td><td><code>(3, 4)</code> · several points: <code>(3, 4), (-4, -3)</code></td></tr>
+    <tr><td>Inequalities</td><td><code>x &gt;= 3</code> · <code>-2 &lt; x &lt; 5</code> · <code>x &lt; -2 or x &gt; 3</code></td></tr>
+    <tr><td>Factorised form</td><td><code>(x-1)(x+2)(x-3)</code></td></tr>
+  </table>
+  <p style="margin:8px 0 0">As you type, <code>x^2</code> becomes x², <code>sqrt</code> becomes √ and <code>&gt;=</code> becomes ⩾. Fractions, roots and longer powers are also shown as written maths under the box, so you can check them.</p>`;
+
   // ---------- choosing the next question in a section
   function plan(sec) {
     const st = secState(sec.id);
@@ -216,13 +297,34 @@ a.skill:hover{border-color:#9fb3c8}
     $main.innerHTML = `<div class="card">
       <div class="qhead"><span><b>${esc(sec.name)}</b> · Question ${n}</span><span class="dots" aria-hidden="true">${Array.from({ length: sec.cap }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></div>
       <div class="q"><span class="ic">${calcIcon(item.calc)}</span><div>${md(item.q)}${eqs}</div></div>
-      <input class="text" id="ans" autocomplete="off" spellcheck="false" aria-label="Your answer" placeholder="Your answer">
+      <input class="text" id="ans" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Your answer" placeholder="Your answer">
+      <div class="pv" id="pv" aria-live="polite"></div>
       ${item.type ? `<div class="typing">${esc(item.type)}</div>` : ''}
+      <div class="keys" id="keys">${(item.keys || DEFAULT_KEYS).map(k => `<button type="button" class="key" tabindex="-1" data-k="${k}">${esc(KEYSETS[k][0])}</button>`).join('')}<button type="button" class="helpbtn" id="helpbtn" aria-expanded="false">How to type answers</button></div>
+      <div class="help" id="help" hidden>${HELP}</div>
       <div class="row" style="margin-top:16px"><button class="btn" id="sub">Submit answer</button><button class="btn ghost" id="dk">Don't know</button></div>
       <p class="note" id="msg" hidden></p>
       <div class="row" style="margin-top:18px"><a href="#" id="pause" class="small">Stop for now: your answers are saved</a></div>
     </div>`;
-    const ans = document.getElementById('ans'), msg = document.getElementById('msg');
+    const ans = document.getElementById('ans'), msg = document.getElementById('msg'), pv = document.getElementById('pv');
+    const refresh = () => {
+      const v = ans.value;
+      if (v && NEEDS_MATHS.test(v)) { const r = Engine.preview(v, item.part); pv.innerHTML = r && !r.error ? katex.renderToString(r.tex, { throwOnError: false }) : ''; }
+      else pv.innerHTML = '';
+    };
+    ans.addEventListener('input', e => { tidy(ans, e); refresh(); msg.hidden = true; });
+    document.querySelectorAll('#keys .key').forEach(b => {
+      b.addEventListener('mousedown', e => e.preventDefault());
+      b.addEventListener('click', () => {
+        const [, ins, back] = KEYSETS[b.dataset.k];
+        const st0 = ans.selectionStart ?? ans.value.length, en = ans.selectionEnd ?? st0;
+        ans.value = ans.value.slice(0, st0) + ins + ans.value.slice(en);
+        const pos = st0 + ins.length - (back || 0);
+        ans.focus(); ans.setSelectionRange(pos, pos); refresh();
+      });
+    });
+    const hb = document.getElementById('helpbtn'), hp = document.getElementById('help');
+    hb.onclick = () => { hp.hidden = !hp.hidden; hb.setAttribute('aria-expanded', !hp.hidden); };
     const record = (input, result, note) => {
       st.responses.push({ item: item.id, skill: item.skill, input, result, note: note || '' });
       save(); viewQuestion(sec);
@@ -276,11 +378,31 @@ a.skill:hover{border-color:#9fb3c8}
     return { post, P, top, later, secure, chainTo, done };
   }
 
-  function skillRow(id, extra) {
+  function skillRow(id, extra, compact) {
     const link = DIAG_LINKS[id];
     const href = link ? `../booklet.html?t=${link.split('#')[0]}${link.includes('#') ? '#' + link.split('#')[1] : ''}` : null;
-    const inner = `<span class="id" style="background:${colourOf(id)}">${esc(id)}</span><span class="nm">${esc(SK[id].name)}<small>${esc(topicName(id))}</small>${extra || ''}</span>`;
+    const inner = `<span class="id" style="background:${colourOf(id)}">${esc(id)}</span><span class="nm">${esc(SK[id].name)}${compact ? '' : `<small>${esc(topicName(id))}</small>`}${extra || ''}</span>`;
     return href ? `<a class="skill" href="${href}">${inner}</a>` : `<div class="skill">${inner}</div>`;
+  }
+
+  // Strengths, one expandable group per topic (foundations as one group), in course order
+  function strengthGroups(ids, was) {
+    const groups = [];
+    for (const id of ids) {
+      const key = SK[id].topic;
+      let g = groups.find(x => x.key === key);
+      if (!g) groups.push(g = { key, ids: [] });
+      g.ids.push(id);
+    }
+    const order = k => k === 'F' ? 999 : TOPICS.findIndex(t => t.id === k);
+    groups.sort((a, b) => order(a.key) - order(b.key));
+    return groups.map(g => {
+      const isF = g.key === 'F', t = topicById[g.key];
+      const total = smap.skills.filter(s => s.topic === g.key && doneSkills().includes(s.id)).length;
+      const badge = `<span class="id" style="background:${isF ? FOUNDATION_AREA.color : AREAS[t.area].color}">${isF ? 'F' : esc(t.num)}</span>`;
+      return `<details class="skill-group"><summary>${badge}<span class="t">${isF ? 'Foundations' : esc(t.name)}</span><span class="n">${g.ids.length} of ${total}</span></summary>
+        <div class="items">${g.ids.map(id => skillRow(id, was(id), true)).join('')}</div></details>`;
+    }).join('');
   }
 
   function viewReport() {
@@ -292,9 +414,16 @@ a.skill:hover{border-color:#9fb3c8}
     $main.innerHTML = `<div class="card">
       <h2>Your results${left.length ? ' so far' : ''}</h2>
       <p class="muted small">Based on ${allResponses().length} answers. ${left.length ? `Finish the other sections for a full picture.` : ''}</p>
-      <div class="group"><h3>Start here</h3><div class="items">${R.top.length ? R.top.map(id => skillRow(id, was(id))).join('') : '<p class="empty">Nothing urgent in the sections you\'ve done.</p>'}</div></div>
-      <div class="group"><h3>Then</h3><div class="items">${R.later.length ? R.later.map(id => skillRow(id, `<span class="chain"> · ${R.chainTo(id).map(c => esc(c)).join(' → ')}</span>${was(id)}`)).join('') : '<p class="empty">Nothing else to work on yet.</p>'}</div></div>
-      <div class="group"><h3>Secure</h3><div class="items">${R.secure.length ? R.secure.map(id => skillRow(id, was(id))).join('') : '<p class="empty">None yet.</p>'}</div></div>
+      <div class="cols">
+        <section class="col strong"><h3><span class="light" style="background:#1a7f37"></span>Strengths<span class="count">${R.secure.length}</span></h3>
+          <div class="items">${R.secure.length ? strengthGroups(R.secure, was) : '<p class="empty">None yet.</p>'}</div></section>
+        <section class="col"><h3><span class="light" style="background:#b42318"></span>Top priorities<span class="count">${R.top.length}</span></h3>
+          ${R.top.length ? '<p class="lead">Work on these first. Click one to go to its booklet.</p>' : ''}
+          <div class="items">${R.top.length ? R.top.map(id => skillRow(id, was(id))).join('') : '<p class="empty">Nothing urgent in the sections you\'ve done.</p>'}</div></section>
+        <section class="col"><h3><span class="light" style="background:#d99a00"></span>Next steps<span class="count">${R.later.length}</span></h3>
+          ${R.later.length ? '<p class="lead">These build on your top priorities, so come back to them afterwards.</p>' : ''}
+          <div class="items">${R.later.length ? R.later.map(id => skillRow(id, `<small>After ${R.chainTo(id).slice(0, -1).map(c => esc(SK[c].name)).join(' → ')}</small>${was(id)}`, true)).join('') : '<p class="empty">Nothing else to work on yet.</p>'}</div></section>
+      </div>
       <div class="row" style="margin-top:20px">
         ${left.length ? '<button class="btn" id="secs">Back to the sections</button>' : ''}
         <button class="btn ghost" id="csv">Download my results</button>
@@ -315,7 +444,7 @@ a.skill:hover{border-color:#9fb3c8}
   function downloadCSV(R) {
     const q = v => `"${String(v).replace(/"/g, '""')}"`;
     const names = { secure: 'Secure', shaky: 'Shaky', notyet: 'Not yet' };
-    const head = ['Name', 'Date', 'Version', 'Section', 'Skill ID', 'Skill', 'Result', 'Chance secure (%)', 'Start here', 'Previous result'];
+    const head = ['Name', 'Date', 'Version', 'Section', 'Skill ID', 'Skill', 'Result', 'Chance secure (%)', 'Top priority', 'Previous result'];
     const rows = [head.map(q).join(',')];
     for (const sec of DIAG_SECTIONS) {
       if (!(D.attempt.sections[sec.id] || {}).done) continue;
