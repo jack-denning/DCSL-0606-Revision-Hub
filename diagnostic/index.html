@@ -351,7 +351,7 @@ a.skill:hover{border-color:#9fb3c8}
     $main.innerHTML = `<div class="card">
       <h2>${esc(sec.name)}: done</h2>
       <p>Thank you. ${left.length ? `You have ${left.length} more section${left.length > 1 ? 's' : ''} to do. You can do ${left.length > 1 ? 'them' : 'it'} now or another time.` : 'That was the last section.'}</p>
-      <div class="row" style="margin-top:12px"><button class="btn" id="rep">See my results</button>${left.length ? '<button class="btn ghost" id="secs">Back to the sections</button>' : ''}</div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="rep">See my results</button><button class="btn ghost" id="secs">Back to the diagnostic</button></div>
     </div>`;
     document.getElementById('rep').onclick = viewReport;
     const b = document.getElementById('secs'); if (b) b.onclick = viewSections;
@@ -412,7 +412,8 @@ a.skill:hover{border-color:#9fb3c8}
     const was = id => prev && prev.skills[id] ? ` <small>Last time: ${{ secure: 'Secure', shaky: 'Shaky', notyet: 'Not yet' }[prev.skills[id]]}</small>` : '';
     const left = DIAG_SECTIONS.filter(s => hasItems(s) && !(D.attempt.sections[s.id] || {}).done);
     $main.innerHTML = `<div class="card">
-      <h2>Your results${left.length ? ' so far' : ''}</h2>
+      <a href="#" id="back" class="small">← Back to the diagnostic</a>
+      <h2 style="margin-top:8px">Your results${left.length ? ' so far' : ''}</h2>
       <p class="muted small">Based on ${allResponses().length} answers. ${left.length ? `Finish the other sections for a full picture.` : ''}</p>
       <div class="cols">
         <section class="col strong"><h3><span class="light" style="background:#1a7f37"></span>Strengths<span class="count">${R.secure.length}</span></h3>
@@ -422,15 +423,16 @@ a.skill:hover{border-color:#9fb3c8}
           <div class="items">${R.top.length ? R.top.map(id => skillRow(id, was(id))).join('') : '<p class="empty">Nothing urgent in the sections you\'ve done.</p>'}</div></section>
         <section class="col"><h3><span class="light" style="background:#d99a00"></span>Next steps<span class="count">${R.later.length}</span></h3>
           ${R.later.length ? '<p class="lead">These build on your top priorities, so come back to them afterwards.</p>' : ''}
-          <div class="items">${R.later.length ? R.later.map(id => skillRow(id, `<small>After ${R.chainTo(id).slice(0, -1).map(c => esc(SK[c].name)).join(' → ')}</small>${was(id)}`, true)).join('') : '<p class="empty">Nothing else to work on yet.</p>'}</div></section>
+          <div class="items">${R.later.length ? R.later.map(id => { const before = R.chainTo(id).slice(0, -1); return skillRow(id, `<small>${before.length ? 'After ' + before.map(c => esc(SK[c].name)).join(' → ') : 'Once your top priorities are done'}</small>${was(id)}`, true); }).join('') : '<p class="empty">Nothing else to work on yet.</p>'}</div></section>
       </div>
       <div class="row" style="margin-top:20px">
-        ${left.length ? '<button class="btn" id="secs">Back to the sections</button>' : ''}
+        <button class="btn${left.length ? '' : ' ghost'}" id="secs">Back to the diagnostic</button>
         <button class="btn ghost" id="csv">Download my results</button>
         <button class="btn ghost" id="again">Start a new attempt</button>
       </div>
     </div>`;
-    const s = document.getElementById('secs'); if (s) s.onclick = viewSections;
+    document.getElementById('secs').onclick = viewSections;
+    document.getElementById('back').onclick = e => { e.preventDefault(); viewSections(); };
     document.getElementById('csv').onclick = () => downloadCSV(R);
     const again = document.getElementById('again');
     again.onclick = () => {
