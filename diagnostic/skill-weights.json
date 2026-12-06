@@ -85,15 +85,14 @@
     "F6": {
       "level": 0,
       "direct": 0.0,
-      "supports": 13.41,
+      "supports": 12.18,
       "unlocks": [
-        "09a",
         "09b",
         "10a",
         "10b",
         "13c"
       ],
-      "later": 6,
+      "later": 5,
       "examples": []
     },
     "F7": {

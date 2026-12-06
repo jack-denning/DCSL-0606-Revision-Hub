@@ -11,7 +11,8 @@ for (const it of DIAG_ITEMS) {
   if (ids.has(it.id)) { bad++; console.log('Duplicate id', it.id); }
   ids.add(it.id);
   if (!skills.has(it.skill)) { bad++; console.log('Unknown skill', it.id, it.skill); }
-  const input = Array.isArray(it.part.a) ? it.part.a.join(', ') : it.part.a;
+  let input = Array.isArray(it.part.a) ? it.part.a.join(', ') : it.part.a;
+  if (it.part.plusC) input += ' + c';
   const r = Engine.check(input, it.part);
   if (r.status !== 'correct') { bad++; console.log('Own answer not accepted', it.id, r.status, r.msg || ''); }
 }

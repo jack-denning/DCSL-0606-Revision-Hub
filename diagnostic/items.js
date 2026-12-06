@@ -10,9 +10,9 @@ const DIAG_VERSIONS = ['A'];    // add 'B', 'C', ... as their items are written
 const DIAG_SECTIONS = [
   { id: 'alg',   name: 'Algebra and functions',        skills: ['01a','01b','01c','01d','02a','02b','02c','03a','03b','04a','04b','04c','05a','06a','06b','06c'], found: ['F1','F2','F3','F4'], cap: 10 },
   { id: 'coord', name: 'Coordinate geometry',          skills: ['07a','07b','08a','08b'], found: ['F5'], cap: 5 },
-  { id: 'trig',  name: 'Trigonometry',                 skills: ['09a','09b','10a','10b','10c'], found: ['F6','F7'], cap: 5 },
-  { id: 'disc',  name: 'Series, counting and vectors', skills: ['11a','11b','11c','12a','12b','12c','13a','13b','13c'], found: [], cap: 5 },
-  { id: 'calc',  name: 'Calculus',                     skills: ['14a1','14a2','14b1','14b2','14b3','14c1','14c2','14c3','14d1','14d2'], found: [], cap: 6 }
+  { id: 'trig',  name: 'Trigonometry',                 skills: ['09a','09b','10a','10b','10c'], found: ['F6','F7'], cap: 6, keys: ['x2', 'sqrt', 'pi', 'sin', 'cos', 'tan', 'deg', 'br', 'pm'] },
+  { id: 'disc',  name: 'Series, counting and vectors', skills: ['11a','11b','11c','12a','12b','12c','13a','13b','13c'], found: [], cap: 7, keys: ['x2', 'pow', 'sqrt', 'fact', 'br', 'frac', 'i', 'j'] },
+  { id: 'calc',  name: 'Calculus',                     skills: ['14a1','14a2','14b1','14b2','14b3','14c1','14c2','14c3','14d1','14d2'], found: [], cap: 8, keys: ['x2', 'pow', 'sqrt', 'exp', 'ln', 'sin', 'cos', 'tan', 'pi', 'br', 'c'] }
 ];
 
 /* Where the report sends a student for each skill: booklet id and section. */
@@ -23,13 +23,23 @@ const DIAG_LINKS = {
   '03a': '03#factor', '03b': '03#factorise',
   '04a': '04#modeq', '04b': '04#hidden', '04c': '04#cubics',
   '05a': '05#nonlinear',
-  '06a': '06#laws', '06b': '06#lawseq', '06c': '06#graphs'
+  '06a': '06#laws', '06b': '06#lawseq', '06c': '06#graphs',
+  '07a': '07#perp', '07b': '07#linear', '08a': '08#expanded', '08b': '08#tangent',
+  '09a': '09#arc', '09b': '09#segment', '10a': '10#graphs', '10b': '10#identities', '10c': '10#solve',
+  '11a': '11#restrict', '11b': '11#comb', '11c': '11#comb', '12a': '12#terms', '12b': '12#ap', '12c': '12#gp',
+  '13a': '13#basics', '13b': '13#geometry', '13c': '13#velocity',
+  '14a1': '14a#chain', '14a2': '14a#product', '14b1': '14b#tangent', '14b2': '14b#stationary', '14b3': '14b#rates',
+  '14c1': '14c#linear', '14c2': '14c#definite', '14c3': '14c#curve', '14d1': '14d#rest', '14d2': '14d#distance'
 };
 
 const LIST = 'Type all the solutions, separated by commas.';
 const PTS = 'Type each point as (x, y), separated by commas.';
 const INEQ = 'Type < or >, and <= or >= for ⩽ and ⩾. Use "or" between two parts.';
 const ROOT = 'Type a root like 2sqrt3 or 2√3.';
+const LINE = 'Type an equation, e.g. y = 2x − 5.';
+const SF3 = 'Give your answer correct to 3 significant figures.';
+const VEC = 'Type a vector like 3i − 4j.';
+const PLUSC = 'Remember + c.';
 
 const DIAG_ITEMS = [
   // ---------- Foundations used by the algebra section
@@ -124,7 +134,138 @@ const DIAG_ITEMS = [
   { id: 'A-06c-1', v: 'A', skill: '06c', calc: false, q: 'The curve $y=2e^x-6$ meets the $x$-axis at $P$. Find the exact $x$-coordinate of $P$.',
     part: { t: 'num', a: 'ln(3)', exact: true }, type: 'Type ln for natural log, e.g. ln5.' },
   { id: 'A-06c-2', v: 'A', skill: '06c', calc: false, q: 'Write down the equation of the asymptote of the curve $y=\\ln(2x-4)$.',
-    part: { t: 'line', a: 'x=2' }, type: 'Type an equation, e.g. x = 5.' }
+    part: { t: 'line', a: 'x=2' }, type: 'Type an equation, e.g. x = 5.' },
+  // ---------- Coordinate geometry
+  { id: 'A-F5-1', v: 'A', skill: 'F5', calc: false, q: 'The points $A$ and $B$ have coordinates $(-3,\\,4)$ and $(5,\\,-2)$. Find the length of $AB$.',
+    part: { t: 'num', a: '10' } },
+  { id: 'A-F5-2', v: 'A', skill: 'F5', calc: false, q: 'Find the equation of the line through $(2,\\,-1)$ that is parallel to $y=3x+7$.',
+    part: { t: 'eqn', a: 'y=3x-7' }, type: LINE },
+  { id: 'A-07a-1', v: 'A', skill: '07a', calc: false, q: 'The points $A$ and $B$ have coordinates $(1,\\,3)$ and $(5,\\,7)$. Find the equation of the perpendicular bisector of $AB$.',
+    part: { t: 'eqn', a: 'y=-x+8' }, type: LINE },
+  { id: 'A-07a-2', v: 'A', skill: '07a', calc: false, q: 'The line $2x+3y=12$ meets the $x$-axis at $P$ and the $y$-axis at $Q$. Find the area of triangle $OPQ$, where $O$ is the origin.',
+    part: { t: 'num', a: '12' } },
+  { id: 'A-07b-1', v: 'A', skill: '07b', calc: true, q: 'When $\\ln y$ is plotted against $x$, a straight line with gradient $0.5$ and intercept $1.2$ on the vertical axis is obtained. Find the value of $y$ when $x=2$.',
+    part: { t: 'num', a: '9.02501', wrong: [{ v: '2.2', msg: 'gave ln y, not y' }] }, type: SF3 },
+  { id: 'A-07b-2', v: 'A', skill: '07b', calc: false, q: 'When $y$ is plotted against $x^2$, a straight line through the points $(1,\\,5)$ and $(4,\\,11)$ is obtained. Find $y$ in terms of $x$.',
+    part: { t: 'expr', a: '2x^2+3', hints: [{ e: '2x+3', msg: 'used x instead of x² on the horizontal axis' }] }, type: 'Type y = ... in terms of x.' },
+  { id: 'A-08a-1', v: 'A', skill: '08a', calc: false, q: 'Find the equation of the circle with centre $(3,\\,-2)$ that passes through the point $(6,\\,2)$.',
+    part: { t: 'eqn', a: '(x-3)^2+(y+2)^2=25' }, type: 'Type an equation, e.g. (x − 1)² + (y + 4)² = 9.' },
+  { id: 'A-08a-2', v: 'A', skill: '08a', calc: false, q: 'Find the radius of the circle $x^2+y^2-6x+4y-12=0$.',
+    part: { t: 'num', a: '5', wrong: [{ v: '12', msg: 'did not complete the square' }] } },
+  { id: 'A-08b-1', v: 'A', skill: '08b', calc: false, q: 'Find the equation of the tangent to the circle $(x-1)^2+(y-2)^2=25$ at the point $(4,\\,6)$.',
+    part: { t: 'eqn', a: '3x+4y=36' }, type: LINE },
+  { id: 'A-08b-2', v: 'A', skill: '08b', calc: false, q: 'Find the coordinates of the points where the line $y=x+1$ meets the circle $x^2+y^2=13$.',
+    part: { t: 'points', a: ['(2,3)', '(-3,-2)'] }, type: PTS },
+
+  // ---------- Trigonometry
+  { id: 'A-F6-1', v: 'A', skill: 'F6', calc: false, q: 'Find the exact value of $\\sin60^\\circ\\times\\tan30^\\circ$.',
+    part: { t: 'num', a: '1/2', exact: true } },
+  { id: 'A-F6-2', v: 'A', skill: 'F6', calc: true, q: 'A triangle has sides of length 6 cm and 9 cm with an angle of $40^\\circ$ between them. Find the length of the third side.',
+    part: { t: 'num', a: '5.85382' }, type: SF3 },
+  { id: 'A-F7-1', v: 'A', skill: 'F7', calc: false, q: 'Find the volume of a cone with radius 3 cm and height 8 cm. Give your answer in terms of $\\pi$.',
+    part: { t: 'num', a: '24pi', exact: true, wrong: [{ v: '72pi', msg: 'left out the 1/3 in the cone formula' }] }, type: 'Type π as pi, e.g. 10pi.' },
+  { id: 'A-F7-2', v: 'A', skill: 'F7', calc: false, q: 'A closed cylinder has radius $x$ cm, height $h$ cm and volume $54\\pi\\text{ cm}^3$. Find $h$ in terms of $x$.',
+    part: { t: 'expr', a: '54/x^2', dom: [0.5, 3] }, type: 'Type h = ... in terms of x.' },
+  { id: 'A-09a-1', v: 'A', skill: '09a', calc: false, q: 'A sector has radius 6 cm and angle $\\tfrac{2\\pi}{3}$ radians. Find the exact length of its arc.',
+    part: { t: 'num', a: '4pi', exact: true }, type: 'Type π as pi, e.g. 3pi.' },
+  { id: 'A-09a-2', v: 'A', skill: '09a', calc: false, q: 'A sector has radius 5 cm and area $15\\text{ cm}^2$. Find the angle of the sector in radians.',
+    part: { t: 'num', a: '1.2' } },
+  { id: 'A-09b-1', v: 'A', skill: '09b', calc: true, q: 'A chord cuts off a segment from a circle of radius 8 cm. The chord subtends an angle of 1.2 radians at the centre. Find the area of the segment.',
+    part: { t: 'num', a: '8.57475' }, type: SF3 },
+  { id: 'A-09b-2', v: 'A', skill: '09b', calc: false, q: 'The sector $OAB$ has radius 6 cm and angle $\\tfrac{\\pi}{3}$ radians. Find the exact perimeter of the segment cut off by the chord $AB$.',
+    part: { t: 'num', a: '6+2pi', exact: true }, type: 'Type π as pi, e.g. 4 + 3pi.' },
+  { id: 'A-10a-1', v: 'A', skill: '10a', calc: false, q: 'Find the period, in degrees, of $y=3\\sin\\left(\\tfrac{x}{2}\\right)+1$.',
+    part: { t: 'num', a: '720', wrong: [{ v: '180', msg: 'divided the period by 2 instead of multiplying' }] } },
+  { id: 'A-10a-2', v: 'A', skill: '10a', calc: false, q: 'Find the greatest value of $y=5-2\\cos3x$.',
+    part: { t: 'num', a: '7' } },
+  { id: 'A-10b-1', v: 'A', skill: '10b', calc: false, q: 'Simplify $\\dfrac{1-\\cos^2x}{\\sin x\\cos x}$.',
+    part: { t: 'expr', a: 'tan(x)', dom: [0.2, 1.2] } },
+  { id: 'A-10b-2', v: 'A', skill: '10b', calc: false, q: 'The angle $\\theta$ is obtuse and $\\sin\\theta=\\tfrac35$. Find the exact value of $\\tan\\theta$.',
+    part: { t: 'num', a: '-3/4', exact: true, wrong: [{ v: '3/4', msg: 'missed that tan is negative for an obtuse angle' }] } },
+  { id: 'A-10c-1', v: 'A', skill: '10c', calc: false, q: 'Solve $2\\sin x=-1$ for $0^\\circ\\leqslant x\\leqslant360^\\circ$.',
+    part: { t: 'list', a: ['210', '330'] }, type: LIST },
+  { id: 'A-10c-2', v: 'A', skill: '10c', calc: false, q: 'Solve $\\tan2x=\\sqrt3$ for $0\\leqslant x\\leqslant\\pi$. Give your answers in exact form.',
+    part: { t: 'list', a: ['pi/6', '2pi/3'], exact: true, wrong: [{ v: 'pi/6', msg: 'missed the second solution' }] }, type: LIST + ' Type π as pi, e.g. pi/4.' },
+
+  // ---------- Series, counting and vectors
+  { id: 'A-11a-1', v: 'A', skill: '11a', calc: false, q: 'How many different arrangements of the letters of the word ORANGE are there if the three vowels must be next to each other?',
+    part: { t: 'num', a: '144' } },
+  { id: 'A-11a-2', v: 'A', skill: '11a', calc: false, q: 'How many odd 4-digit numbers can be made from the digits 1, 2, 3, 4, 5 and 6 if no digit is used more than once?',
+    part: { t: 'num', a: '180' } },
+  { id: 'A-11b-1', v: 'A', skill: '11b', calc: false, q: 'A team of 5 is chosen from 6 boys and 4 girls. How many different teams contain exactly 2 girls?',
+    part: { t: 'num', a: '120', wrong: [{ v: '21', msg: 'added the combinations instead of multiplying' }] } },
+  { id: 'A-11b-2', v: 'A', skill: '11b', calc: false, q: 'A team of 5 is chosen from 6 boys and 4 girls. How many different teams contain at least one girl?',
+    part: { t: 'num', a: '246' } },
+  { id: 'A-11c-1', v: 'A', skill: '11c', calc: false, q: 'Find the value of $n$ for which ${}^n\\mathrm{C}_2=28$.',
+    part: { t: 'num', a: '8' } },
+  { id: 'A-11c-2', v: 'A', skill: '11c', calc: false, q: 'Find the value of $n$ for which ${}^n\\mathrm{C}_3=2\\times{}^n\\mathrm{P}_2$.',
+    part: { t: 'num', a: '14' } },
+  { id: 'A-12a-1', v: 'A', skill: '12a', calc: false, q: 'Find the coefficient of $x^3$ in the expansion of $(2+x)^5$.',
+    part: { t: 'num', a: '40', wrong: [{ v: '10', msg: 'left out the power of 2' }] } },
+  { id: 'A-12a-2', v: 'A', skill: '12a', calc: false, q: 'Find the term independent of $x$ in the expansion of $\\left(x+\\dfrac2x\\right)^6$.',
+    part: { t: 'num', a: '160' } },
+  { id: 'A-12b-1', v: 'A', skill: '12b', calc: false, q: 'An arithmetic progression has first term 5 and common difference 3. Find the sum of the first 20 terms.',
+    part: { t: 'num', a: '670' } },
+  { id: 'A-12b-2', v: 'A', skill: '12b', calc: false, q: 'The 4th term of an arithmetic progression is 17 and the 10th term is 41. Find the sum of the first 15 terms.',
+    part: { t: 'num', a: '495' } },
+  { id: 'A-12c-1', v: 'A', skill: '12c', calc: false, q: 'The second term of a geometric progression is 12 and the fifth term is 1.5. Find the sum to infinity.',
+    part: { t: 'num', a: '48' } },
+  { id: 'A-12c-2', v: 'A', skill: '12c', calc: false, q: 'Find the sum of the first 8 terms of the geometric progression $3,\\ 6,\\ 12,\\ \\ldots$',
+    part: { t: 'num', a: '765' } },
+  { id: 'A-13a-1', v: 'A', skill: '13a', calc: false, q: 'Find the unit vector in the direction of $3\\mathbf{i}-4\\mathbf{j}$.',
+    part: { t: 'vec', a: '(3/5)i-(4/5)j' }, type: VEC },
+  { id: 'A-13a-2', v: 'A', skill: '13a', calc: false, q: '$\\overrightarrow{OA}=2\\mathbf{i}+5\\mathbf{j}$ and $\\overrightarrow{OB}=6\\mathbf{i}-\\mathbf{j}$. Find $\\overrightarrow{AB}$.',
+    part: { t: 'vec', a: '4i-6j', wrong: [{ v: '-4i+6j', msg: 'found BA instead of AB' }] }, type: VEC },
+  { id: 'A-13b-1', v: 'A', skill: '13b', calc: false, q: '$\\overrightarrow{OA}=\\mathbf{a}$ and $\\overrightarrow{OB}=\\mathbf{b}$. $M$ is the midpoint of $AB$. Find $\\overrightarrow{OM}$ in terms of $\\mathbf{a}$ and $\\mathbf{b}$.',
+    part: { t: 'expr', a: 'a/2+b/2', vars: ['a', 'b'] }, type: 'Type your answer in terms of a and b, e.g. 2a − b.' },
+  { id: 'A-13b-2', v: 'A', skill: '13b', calc: false, q: '$\\overrightarrow{OA}=\\mathbf{a}$ and $\\overrightarrow{OB}=\\mathbf{b}$. The point $P$ lies on $AB$ with $AP:PB=1:3$. Find $\\overrightarrow{OP}$ in terms of $\\mathbf{a}$ and $\\mathbf{b}$.',
+    part: { t: 'expr', a: '3a/4+b/4', vars: ['a', 'b'] }, type: 'Type your answer in terms of a and b, e.g. 2a − b.' },
+  { id: 'A-13c-1', v: 'A', skill: '13c', calc: false, q: 'A particle starts at the point with position vector $(2\\mathbf{i}+3\\mathbf{j})$ m and moves with constant velocity $(4\\mathbf{i}-\\mathbf{j})\\text{ m s}^{-1}$. Find its position vector after 3 seconds.',
+    part: { t: 'vec', a: '14i' }, type: VEC },
+  { id: 'A-13c-2', v: 'A', skill: '13c', calc: false, q: 'A boat travels at $26\\text{ km h}^{-1}$ in the direction of the vector $5\\mathbf{i}+12\\mathbf{j}$. Find its velocity vector.',
+    part: { t: 'vec', a: '10i+24j', wrong: [{ v: '5i+12j', msg: 'did not scale the direction to the speed' }] }, type: VEC },
+
+  // ---------- Calculus
+  { id: 'A-14a1-1', v: 'A', skill: '14a1', calc: false, q: 'Differentiate $(3x^2-1)^5$ with respect to $x$.',
+    part: { t: 'expr', a: '30x(3x^2-1)^4', hints: [{ e: '5(3x^2-1)^4', msg: 'missed the inner derivative in the chain rule' }] } },
+  { id: 'A-14a1-2', v: 'A', skill: '14a1', calc: false, q: 'Differentiate $\\ln(4x+1)+e^{-2x}$ with respect to $x$.',
+    part: { t: 'expr', a: '4/(4x+1)-2e^(-2x)', dom: [0.5, 3] } },
+  { id: 'A-14a2-1', v: 'A', skill: '14a2', calc: false, q: 'Differentiate $x^2\\sin3x$ with respect to $x$.',
+    part: { t: 'expr', a: '2x sin(3x)+3x^2 cos(3x)', hints: [{ e: '6x cos(3x)', msg: 'multiplied the derivatives instead of using the product rule' }] } },
+  { id: 'A-14a2-2', v: 'A', skill: '14a2', calc: false, q: 'Differentiate $\\dfrac{x^2}{2x+1}$ with respect to $x$.',
+    part: { t: 'expr', a: '(2x^2+2x)/(2x+1)^2', dom: [0.5, 3] } },
+  { id: 'A-14b1-1', v: 'A', skill: '14b1', calc: false, q: 'Find the equation of the tangent to the curve $y=x^3-2x$ at the point where $x=2$.',
+    part: { t: 'eqn', a: 'y=10x-16' }, type: LINE },
+  { id: 'A-14b1-2', v: 'A', skill: '14b1', calc: false, q: 'Find the equation of the normal to the curve $y=4\\sqrt{x}$ at the point where $x=4$.',
+    part: { t: 'eqn', a: 'y=-x+12' }, type: LINE },
+  { id: 'A-14b2-1', v: 'A', skill: '14b2', calc: false, q: 'Find the coordinates of the stationary points of the curve $y=x^3-3x^2-9x+5$.',
+    part: { t: 'points', a: ['(3,-22)', '(-1,10)'] }, type: PTS },
+  { id: 'A-14b2-2', v: 'A', skill: '14b2', calc: false, q: 'The curve $y=x+\\dfrac4x$ is defined for $x>0$. Find the minimum value of $y$.',
+    part: { t: 'num', a: '4', wrong: [{ v: '2', msg: 'gave the x-coordinate, not the minimum value of y' }] } },
+  { id: 'A-14b3-1', v: 'A', skill: '14b3', calc: false, q: 'The radius of a circle is increasing at $0.5\\text{ cm s}^{-1}$. Find the rate at which the area is increasing when the radius is 4 cm. Give your answer in terms of $\\pi$.',
+    part: { t: 'num', a: '4pi', exact: true }, type: 'Type π as pi, e.g. 6pi.' },
+  { id: 'A-14b3-2', v: 'A', skill: '14b3', calc: false, q: '$y=x^3+2x$. Use differentiation to find the approximate change in $y$ when $x$ increases from 2 to 2.01.',
+    part: { t: 'num', a: '0.14' } },
+  { id: 'A-14c1-1', v: 'A', skill: '14c1', calc: false, q: 'Find $\\displaystyle\\int\\left(6x^2+\\frac{4}{x^2}\\right)\\mathrm{d}x$.',
+    part: { t: 'expr', a: '2x^3-4/x', plusC: true, dom: [0.5, 3] }, type: PLUSC },
+  { id: 'A-14c1-2', v: 'A', skill: '14c1', calc: false, q: 'Find $\\displaystyle\\int\\left(e^{3x}+\\cos2x\\right)\\mathrm{d}x$.',
+    part: { t: 'expr', a: 'e^(3x)/3+sin(2x)/2', plusC: true }, type: PLUSC },
+  { id: 'A-14c2-1', v: 'A', skill: '14c2', calc: false, q: 'Evaluate $\\displaystyle\\int_1^3(2x+1)\\,\\mathrm{d}x$.',
+    part: { t: 'num', a: '10' } },
+  { id: 'A-14c2-2', v: 'A', skill: '14c2', calc: false, q: 'Find the exact area of the region enclosed by the curve $y=4x-x^2$ and the $x$-axis.',
+    part: { t: 'num', a: '32/3', exact: true } },
+  { id: 'A-14c3-1', v: 'A', skill: '14c3', calc: false, q: 'A curve has $\\dfrac{\\mathrm{d}y}{\\mathrm{d}x}=6x^2-4x$ and passes through the point $(1,\\,5)$. Find the equation of the curve.',
+    part: { t: 'expr', a: '2x^3-2x^2+5', hints: [{ e: '2x^3-2x^2', msg: 'forgot the constant of integration' }] }, type: 'Type y = ... in terms of x.' },
+  { id: 'A-14c3-2', v: 'A', skill: '14c3', calc: false, q: 'Given that $\\dfrac{\\mathrm{d}}{\\mathrm{d}x}\\left(xe^{2x}\\right)=e^{2x}+2xe^{2x}$, find $\\displaystyle\\int xe^{2x}\\,\\mathrm{d}x$.',
+    part: { t: 'expr', a: 'x e^(2x)/2-e^(2x)/4', plusC: true }, type: PLUSC },
+  { id: 'A-14d1-1', v: 'A', skill: '14d1', calc: false, q: 'A particle moves in a straight line. Its displacement after $t$ seconds is $s=t^3-6t^2+9t$ metres. Find the times when the particle is at rest.',
+    part: { t: 'list', a: ['1', '3'], wrong: [{ v: '0', msg: 'found when s = 0, not when v = 0' }] }, type: LIST },
+  { id: 'A-14d1-2', v: 'A', skill: '14d1', calc: false, q: 'A particle has acceleration $a=6t-4\\text{ m s}^{-2}$ and initial velocity $2\\text{ m s}^{-1}$. Find its velocity $v$ in terms of $t$.',
+    part: { t: 'expr', a: '3t^2-4t+2', vars: ['t'] }, type: 'Type v = ... in terms of t.' },
+  { id: 'A-14d2-1', v: 'A', skill: '14d2', calc: false, q: 'A particle has velocity $v=3t^2-12t+9\\text{ m s}^{-1}$ and starts at the origin. Find the total distance it travels in the first 3 seconds.',
+    part: { t: 'num', a: '8', wrong: [{ v: '0', msg: 'found displacement, not distance' }] } },
+  { id: 'A-14d2-2', v: 'A', skill: '14d2', calc: false, q: 'A car accelerates uniformly from rest to $12\\text{ m s}^{-1}$ in 4 s, travels at $12\\text{ m s}^{-1}$ for 10 s, then decelerates uniformly to rest in 2 s. Find the total distance travelled.',
+    part: { t: 'num', a: '156' } }
 ];
 
 if (typeof module !== 'undefined') module.exports = { DIAG_SCHEMA, DIAG_VERSIONS, DIAG_SECTIONS, DIAG_LINKS, DIAG_ITEMS };

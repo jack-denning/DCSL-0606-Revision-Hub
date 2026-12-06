@@ -83,7 +83,8 @@ const DiagModel = (function () {
   // pick the next skill to ask about: the most uncertain AND important skill that still has a question available
   // 'must' (optional) is a list of skills to choose from first, regardless of how sure we are: used so that
   // every topic in a section gets at least one direct question.
-  function next(m, post, candidates, available, must) {
+  function next(m, post, candidates, available, must, bounds) {
+    const lo = bounds ? bounds[0] : SET.lo, hi = bounds ? bounds[1] : SET.hi;
     if (must && must.length) {
       // the most advanced skill in an untested topic: a right answer there also says most about its prerequisites
       const opts = must.filter(available).sort((a, b) => m.level[m.ix[b]] - m.level[m.ix[a]] || m.val[m.ix[b]] - m.val[m.ix[a]]);
@@ -92,7 +93,7 @@ const DiagModel = (function () {
     let best = null;
     for (const id of candidates) {
       const k = m.ix[id], p = post[k];
-      if (!(p > SET.lo && p < SET.hi) || !available(id)) continue;
+      if (!(p > lo && p < hi) || !available(id)) continue;
       const score = p * (1 - p) * (m.val[k] + 1);
       if (!best || score > best.score) best = { skill: id, score, p, val: m.val[k], why: 'most uncertain and important' };
     }

@@ -238,7 +238,16 @@ a.skill:hover{border-color:#9fb3c8}
     const avail = id => DIAG_ITEMS.some(it => it.skill === id && !used.has(it.id));
     const askedTopics = new Set(st.responses.map(r => topicOf(r.skill)));
     const must = sec.skills.filter(id => !askedTopics.has(topicOf(id)));
-    const pick = DiagModel.next(model, post, sec.skills.concat(sec.found), avail, must);
+    // every section asks at least half as many questions as it has skills, so a confident start
+    // can't end a section early: extra questions go to skills not yet asked, the most important first
+    const minQ = Math.min(sec.cap, Math.ceil(sec.skills.concat(sec.found).length / 2));
+    let pick = null;
+    if (!must.length && st.responses.length < minQ) {
+      const askedSkills = new Set(st.responses.map(r => r.skill));
+      pick = DiagModel.next(model, post, sec.skills.filter(id => !askedSkills.has(id)), avail, null, [0, 1]);
+      if (pick) pick.why = 'not asked yet in this section';
+    }
+    pick = pick || DiagModel.next(model, post, sec.skills.concat(sec.found), avail, must);
     if (!pick) return { post, item: null };
     const items = DIAG_ITEMS.filter(it => it.skill === pick.skill && !used.has(it.id));
     const item = items.find(it => it.v === D.attempt.version) || items[0];
@@ -300,7 +309,7 @@ a.skill:hover{border-color:#9fb3c8}
       <input class="text" id="ans" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Your answer" placeholder="Your answer">
       <div class="pv" id="pv" aria-live="polite"></div>
       ${item.type ? `<div class="typing">${esc(item.type)}</div>` : ''}
-      <div class="keys" id="keys">${(item.keys || DEFAULT_KEYS).map(k => `<button type="button" class="key" tabindex="-1" data-k="${k}">${esc(KEYSETS[k][0])}</button>`).join('')}<button type="button" class="helpbtn" id="helpbtn" aria-expanded="false">How to type answers</button></div>
+      <div class="keys" id="keys">${(item.keys || sec.keys || DEFAULT_KEYS).map(k => `<button type="button" class="key" tabindex="-1" data-k="${k}">${esc(KEYSETS[k][0])}</button>`).join('')}<button type="button" class="helpbtn" id="helpbtn" aria-expanded="false">How to type answers</button></div>
       <div class="help" id="help" hidden>${HELP}</div>
       <div class="row" style="margin-top:16px"><button class="btn" id="sub">Submit answer</button><button class="btn ghost" id="dk">Don't know</button></div>
       <p class="note" id="msg" hidden></p>

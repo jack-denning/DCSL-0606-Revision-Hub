@@ -37,7 +37,7 @@
     { "id": "08a", "topic": "08", "name": "Equation of a circle", "covers": "Centre and radius, including completing the square in x and y", "needs": ["02a", "F5"], "errors": ["Using the diameter as the radius"]},
     { "id": "08b", "topic": "08", "name": "Tangents, chords and intersections", "covers": "Tangents, lines meeting circles, intersecting circles, common chords", "needs": ["08a", "07a", "02b", "05a"], "errors": ["Assuming a centre instead of finding it"]},
 
-    { "id": "09a", "topic": "09", "name": "Arcs and sectors", "covers": "Radians, arc length rθ, sector area ½r²θ", "needs": ["F6", "F7"], "errors": ["Using degrees in rθ"]},
+    { "id": "09a", "topic": "09", "name": "Arcs and sectors", "covers": "Radians, arc length rθ, sector area ½r²θ", "needs": ["F7"], "errors": ["Using degrees in rθ"]},
     { "id": "09b", "topic": "09", "name": "Composite shapes", "covers": "Segments and shapes made from sectors and triangles", "needs": ["09a", "F6"], "errors": ["Calculator in degrees for ½ab sin C with a radian angle"]},
 
     { "id": "10a", "topic": "10", "name": "Trig graphs", "covers": "Amplitude, period, sketching a sin bx + c, tan graphs and asymptotes", "needs": ["F6"], "errors": ["Period of cos(x/2) given as 180°"]},
